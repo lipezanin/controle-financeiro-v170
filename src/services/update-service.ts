@@ -174,22 +174,36 @@ export async function checarUpdate(): Promise<StatusUpdate> {
   }
 }
 
-/** Confirmação do usuário. Delta já baixado só pede o reinício. Sem delta, baixa o instalador inteiro. */
-export async function confirmarAtualizacao(): Promise<void> {
+const URL_INSTALADOR =
+  "https://github.com/lipezanin/controle-financeiro-v170/releases/latest/download/ControleFinanceiro-Setup.exe";
+
+function desktopAtual(): Desktop | null {
+  if (typeof window === "undefined") return null;
   const desktop = (window as unknown as { cfDesktop?: Desktop }).cfDesktop;
-  if (desktop?.ativo && desktop.aplicarDelta && status.estado === "pronto") {
+  return desktop?.ativo ? desktop : null;
+}
+
+/** Baixa e instala sem abrir o navegador. A aba que abria e fechava não concluía o arquivo. */
+export async function instalarVersao(urlInformada?: string | null): Promise<void> {
+  const url = urlInformada && /^https:\/\//.test(urlInformada) ? urlInformada : status.url || URL_INSTALADOR;
+  const desktop = desktopAtual();
+  if (!desktop?.aplicarAtualizacao) {
+    throw new Error("Abra o aplicativo instalado no Windows. No navegador este botão não instala.");
+  }
+  emitir({ estado: "baixando", url, detalhe: "Baixando o instalador. Não feche o aplicativo." });
+  await desktop.aplicarAtualizacao(url);
+  emitir({ estado: "baixando", detalhe: "Instalador iniciado. O aplicativo vai fechar para concluir." });
+}
+
+/** Confirmação do usuário. Não abre o navegador: ou aplica o pacote pequeno, ou baixa o instalador. */
+export async function confirmarAtualizacao(): Promise<void> {
+  const desktop = desktopAtual();
+  if (desktop?.aplicarDelta && status.estado === "pronto") {
     emitir({ estado: "baixando", detalhe: "Aplicando arquivos e reiniciando…" });
     await desktop.aplicarDelta();
     return;
   }
-  const url = status.url;
-  if (!url) return;
-  if (desktop?.ativo && desktop.aplicarAtualizacao && /^https:\/\//.test(url)) {
-    emitir({ estado: "baixando", detalhe: "Baixando o instalador completo…" });
-    await desktop.aplicarAtualizacao(url);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
+  await instalarVersao(status.url);
 }
 
 export function iniciarChecagemUpdate(): void {

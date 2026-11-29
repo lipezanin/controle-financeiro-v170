@@ -5,7 +5,7 @@ import { BackupLocal } from "@/components/backup-local";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { importarCotahist } from "@/services/cotacao-ativos-service";
-import { checarUpdate, onStatusUpdate, type StatusUpdate } from "@/services/update-service";
+import { checarUpdate, instalarVersao, onStatusUpdate, type StatusUpdate } from "@/services/update-service";
 import { importarPlanilha, importarSeed } from "@/utils/import-excel";
 import { baixarHistoricoEspecie, baixarHistoricoImoveis } from "@/services/relatorio-arquivo";
 
@@ -104,17 +104,20 @@ function Pagina() {
       <div className="mb-6 rounded-[10px] border border-accent/40 bg-card p-4">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent">Instalador Windows</p>
         <p className="mt-1 text-sm text-muted">
-          A atualização automática baixa só o que mudou. Este botão é a instalação manual, se precisar.
+          O botão baixa o instalador dentro do aplicativo e o executa. Não abre o navegador.
         </p>
-        <a
-          href={instalador.href}
-          download="ControleFinanceiro-Setup.exe"
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex h-10 items-center rounded-[8px] bg-accent px-4 text-sm font-medium text-accent-fg hover:opacity-90"
+        <Button
+          type="button"
+          className="mt-3"
+          onClick={() => {
+            setMsg("Baixando o instalador. Pode levar alguns minutos. Não feche o aplicativo.");
+            void instalarVersao(instalador.href.startsWith("https://") ? instalador.href : null)
+              .then(() => setMsg("Instalador iniciado. O aplicativo vai fechar para concluir a atualização."))
+              .catch((e: unknown) => setMsg(e instanceof Error ? e.message : "Falha ao baixar o instalador"));
+          }}
         >
           {instalador.rotulo}
-        </a>
+        </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => void recarregarSeed()}>
