@@ -206,7 +206,11 @@ function Pagina() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <SectionTitle kicker="Lançamentos" title={meta.title} description={meta.desc} />
+      <SectionTitle
+        kicker={tipo === "desp" || tipo === "rend" ? "Financeiro" : "Lançamentos"}
+        title={meta.title}
+        description={meta.desc}
+      />
       {aviso ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-border bg-surface px-3 py-2 text-sm">
           <span>{aviso.texto}</span>

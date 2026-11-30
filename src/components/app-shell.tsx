@@ -55,15 +55,13 @@ const NAV: {
   { label: "Dashboard", hint: "Visão geral", icon: LayoutDashboard, to: "/", filhos: [] },
   {
     label: "Lançamentos",
-    hint: "Único lugar para entrar valor",
+    hint: "Operações e caixa",
     icon: CirclePlus,
     to: "/lancamentos",
     filhos: [
       { label: "Investimento", to: "/lancamentos", search: { tipo: "nota" } },
       { label: "Provento na corretora", to: "/lancamentos", search: { tipo: "extrato_corretora" } },
       { label: "Crédito no banco", to: "/lancamentos", search: { tipo: "extrato" } },
-      { label: "Conta a receber", to: "/lancamentos", search: { tipo: "rend" } },
-      { label: "Conta a pagar", to: "/lancamentos", search: { tipo: "desp" } },
       { label: "Caixa físico", to: "/lancamentos", search: { tipo: "caixa" } },
       { label: "Conferir o caixa", to: "/lancamentos", search: { tipo: "conferencia" } },
       { label: "Renda fixa internacional", to: "/lancamentos", search: { tipo: "rf_int" } },
@@ -138,10 +136,14 @@ const NAV: {
   },
   {
     label: "Financeiro",
-    hint: "Fluxo e despesas",
+    hint: "Contas a pagar e a receber",
     icon: Wallet,
     to: "/financeiro",
-    filhos: [],
+    filhos: [
+      { label: "Painel", to: "/financeiro" },
+      { label: "Conta a receber", to: "/lancamentos", search: { tipo: "rend" } },
+      { label: "Conta a pagar", to: "/lancamentos", search: { tipo: "desp" } },
+    ],
   },
   {
     label: "Contas",
@@ -189,9 +191,17 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1" aria-label="Módulos">
       {NAV.map((item) => {
         const Icon = item.icon;
-        const grupoAtivo = item.to
-          ? pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to))
-          : false;
+        const tipoLanc = new URLSearchParams(search.replace(/^\?/, "")).get("tipo");
+        const contaNoFinanceiro =
+          pathname.startsWith("/lancamentos") && (tipoLanc === "desp" || tipoLanc === "rend");
+        const grupoAtivo =
+          item.label === "Financeiro"
+            ? pathname.startsWith("/financeiro") || contaNoFinanceiro
+            : item.label === "Lançamentos"
+              ? pathname.startsWith("/lancamentos") && !contaNoFinanceiro
+              : item.to
+                ? pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to))
+                : false;
         const aberto = abertos[item.label] ?? grupoAtivo;
         return (
           <div key={item.label}>

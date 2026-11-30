@@ -23,8 +23,6 @@ const TABS: [AbaLancamento, string][] = [
   ["extrato", "Extrato bancário"],
   ["imovel", "Imóvel"],
   ["tx", "Transação avulsa"],
-  ["desp", "Conta a pagar"],
-  ["rend", "Conta a receber"],
   ["caixa", "Caixa físico"],
 ];
 
