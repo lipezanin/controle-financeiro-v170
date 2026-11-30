@@ -188,7 +188,7 @@ export async function instalarVersao(urlInformada?: string | null): Promise<void
   const url = urlInformada && /^https:\/\//.test(urlInformada) ? urlInformada : status.url || URL_INSTALADOR;
   const desktop = desktopAtual();
   if (!desktop?.aplicarAtualizacao) {
-    throw new Error("Abra o aplicativo instalado no Windows. No navegador este botão não instala.");
+    throw new Error("A ponte com o Windows não carregou. Baixe o instalador pelo link e execute o arquivo.");
   }
   emitir({ estado: "baixando", url, detalhe: "Baixando o instalador. Não feche o aplicativo." });
   await desktop.aplicarAtualizacao(url);

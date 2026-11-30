@@ -83,9 +83,10 @@ function criarJanela() {
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
+      additionalArguments: [`--cf-versao=${app.getVersion()}`],
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      sandbox: false,
     },
   });
   const url = isDev ? "http://127.0.0.1:8080/" : `http://127.0.0.1:${PORT}/`;
