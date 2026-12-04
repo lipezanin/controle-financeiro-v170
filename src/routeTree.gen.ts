@@ -15,6 +15,7 @@ import { Route as CambioRouteImport } from './routes/cambio'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as ContasRouteImport } from './routes/contas'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
+import { Route as FundosRouteImport } from './routes/fundos'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
 import { Route as InvestimentosRouteImport } from './routes/investimentos'
 import { Route as IrpfRouteImport } from './routes/irpf'
@@ -54,6 +55,11 @@ const ContasRoute = ContasRouteImport.update({
 const FinanceiroRoute = FinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FundosRoute = FundosRouteImport.update({
+  id: '/fundos',
+  path: '/fundos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImoveisRoute = ImoveisRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
   '/investimentos': typeof InvestimentosRoute
   '/irpf': typeof IrpfRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
   '/investimentos': typeof InvestimentosRoute
   '/irpf': typeof IrpfRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
   '/investimentos': typeof InvestimentosRoute
   '/irpf': typeof IrpfRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/contas'
     | '/financeiro'
+    | '/fundos'
     | '/imoveis'
     | '/investimentos'
     | '/irpf'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/contas'
     | '/financeiro'
+    | '/fundos'
     | '/imoveis'
     | '/investimentos'
     | '/irpf'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/contas'
     | '/financeiro'
+    | '/fundos'
     | '/imoveis'
     | '/investimentos'
     | '/irpf'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   ContasRoute: typeof ContasRoute
   FinanceiroRoute: typeof FinanceiroRoute
+  FundosRoute: typeof FundosRoute
   ImoveisRoute: typeof ImoveisRoute
   InvestimentosRoute: typeof InvestimentosRoute
   IrpfRoute: typeof IrpfRoute
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro'
       fullPath: '/financeiro'
       preLoaderRoute: typeof FinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fundos': {
+      id: '/fundos'
+      path: '/fundos'
+      fullPath: '/fundos'
+      preLoaderRoute: typeof FundosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imoveis': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfiguracoesRoute: ConfiguracoesRoute,
   ContasRoute: ContasRoute,
   FinanceiroRoute: FinanceiroRoute,
+  FundosRoute: FundosRoute,
   ImoveisRoute: ImoveisRoute,
   InvestimentosRoute: InvestimentosRoute,
   IrpfRoute: IrpfRoute,

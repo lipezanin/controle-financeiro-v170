@@ -25,6 +25,7 @@ const GRUPO_DA_CATEGORIA: Record<string, string> = {
   Bonds: "Bonds - Renda Fixa",
   Treasuries: "Treasuries - Renda Fixa",
   "Renda Fixa": "Renda Fixa",
+  "Fundos de Investimento": "Fundos de Investimento",
 };
 
 export type Posicao = {
@@ -239,7 +240,7 @@ function posicoesDoLivro(
   const mapa = new Map<string, Acc>();
   for (const r of linhas) {
     const categoria = String(r.categoria ?? "");
-    if (grupoDe(categoria) === "Renda Fixa") continue;
+    if (grupoDe(categoria) === "Renda Fixa" || categoria === "Fundos de Investimento") continue;
     const ticker = String(r.ticker);
     const key = `${categoria}|${ticker.toUpperCase()}`;
     let a = mapa.get(key);
@@ -351,6 +352,39 @@ function posicoesRf(
   });
 }
 
+function posicoesFundos(
+  db: Database,
+  proventos: Map<string, number>,
+  operacoes: Map<string, number>,
+  vendas: Map<string, number>,
+): Posicao[] {
+  const linhas = consultar(db, `SELECT * FROM fundos`);
+  return linhas.map((r) => {
+    const nome = String(r.nome ?? "");
+    const ativo = String(r.status ?? "Ativo") === "Ativo" && num(r.cotas) > EPS;
+    const p = montarPosicao({
+      chave: `fundo:${r.id}`,
+      ticker: nome,
+      categoria: "Fundos de Investimento",
+      emissor: str(r.instituicao),
+      liquidez: str(r.classe),
+      quantidade: ativo ? num(r.cotas) : 0,
+      precoMedio: r.cota_media == null ? null : num(r.cota_media),
+      valorInvestido: ativo ? num(r.custo) : 0,
+      custoAportado: num(r.custo),
+      proventos,
+      operacoes,
+      vendas,
+    });
+    const mercado = num(r.valor_mercado);
+    if (ativo && mercado > 0) {
+      p.precoAtual = r.cota_atual == null ? null : num(r.cota_atual);
+      p.valorMercado = mercado;
+    }
+    return p;
+  });
+}
+
 export async function listarCarteira(): Promise<Carteira> {
   await garantirImportacaoInicial();
   const db = await getDb();
@@ -359,6 +393,7 @@ export async function listarCarteira(): Promise<Carteira> {
   const vendas = mapaUltimaVenda(db);
   const todas = [
     ...posicoesRf(db, proventos, operacoes, vendas),
+    ...posicoesFundos(db, proventos, operacoes, vendas),
     ...posicoesDoLivro(db, proventos, operacoes, vendas),
   ];
   const ativas = todas.filter((p) => p.ativa);
@@ -396,10 +431,14 @@ export async function listarCarteira(): Promise<Carteira> {
       if (r.t) prov12.set(String(r.t), num(r.v));
     }
     for (const p of todas) {
-      if (p.grupo === "Imóveis") {
-        p.precoAtual = null;
-        p.valorMercado = p.ativa ? p.valorInvestido : 0;
-        p.lucroProventos = p.proventosLiq;
+      if (p.grupo === "Imóveis" || p.categoria === "Fundos de Investimento") {
+        if (p.categoria === "Fundos de Investimento") {
+          p.lucroProventos = (p.valorMercado ?? p.valorInvestido) - p.valorInvestido + p.proventosLiq;
+        } else {
+          p.precoAtual = null;
+          p.valorMercado = p.ativa ? p.valorInvestido : 0;
+          p.lucroProventos = p.proventosLiq;
+        }
         p.dividendYield = null;
         continue;
       }

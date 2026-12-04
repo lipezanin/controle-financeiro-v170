@@ -66,8 +66,8 @@ const META: Record<TipoAba, { title: string; desc: string }> = {
   extrato: { title: "Extrato bancário", desc: "Várias linhas de rendimento da mesma instituição, em um único confirmar." },
   imovel: { title: "Lançar imóvel", desc: "Parcela ou aquisição. ITBI e cartório entram no custo médio." },
   tx: { title: "Transação avulsa", desc: "Compra, venda e demais movimentações da carteira." },
-  desp: { title: "Conta a pagar", desc: "Despesas do fluxo financeiro." },
-  rend: { title: "Conta a receber", desc: "Rendimentos, aluguéis e demais entradas." },
+  desp: { title: "Despesas", desc: "Despesas do fluxo financeiro." },
+  rend: { title: "Rendimentos", desc: "Rendimentos, aluguéis e demais entradas." },
   caixa: { title: "Caixa físico", desc: "Depósito e saque em espécie." },
   conferencia: { title: "Conferência de caixa", desc: "Contagem da gaveta. A diferença só vira lançamento se você pedir o ajuste." },
   nota_int: {

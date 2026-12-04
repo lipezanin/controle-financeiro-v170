@@ -3,6 +3,7 @@
  * No dev o Vite já faz isso; aqui cobre produção/Nitro.
  */
 import { lerLatest } from "../latest-release.mjs";
+import { cotasCvm } from "../cota-fundo.mjs";
 
 const TESOURO_CSV =
   "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv";
@@ -33,6 +34,24 @@ export default async function cotacaoProxy(
       });
     } catch (err) {
       return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "tesouro" }), {
+        status: 502,
+        headers: { "content-type": "application/json" },
+      });
+    }
+  }
+
+  if (path === "/proxy/cota-fundo") {
+    const lista = (event.url.searchParams.get("cnpj") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    try {
+      const pacote = await cotasCvm(lista);
+      return new Response(JSON.stringify(pacote), {
+        headers: { "content-type": "application/json", "cache-control": "no-store" },
+      });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "cvm" }), {
         status: 502,
         headers: { "content-type": "application/json" },
       });
@@ -78,7 +97,7 @@ export default async function cotacaoProxy(
       const events = event.url.searchParams.get("events");
       const dest =
         modo === "resumo"
-          ? `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=price,summaryDetail`
+          ? `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=financialData,price`
           : period1 && period2
             ? `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&period1=${encodeURIComponent(period1)}&period2=${encodeURIComponent(period2)}${events ? `&events=${encodeURIComponent(events)}` : ""}`
             : `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${encodeURIComponent(range)}${events ? `&events=${encodeURIComponent(events)}` : ""}`;

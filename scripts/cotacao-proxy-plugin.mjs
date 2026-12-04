@@ -1,4 +1,5 @@
 import { lerLatest } from "../server/latest-release.mjs";
+import { cotasCvm } from "../server/cota-fundo.mjs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,6 +85,25 @@ export function cotacaoProxyPlugin() {
           }
           return;
         }
+        if (pathOnly === "/proxy/cota-fundo") {
+          const u = new URL(raw, "http://127.0.0.1");
+          const lista = (u.searchParams.get("cnpj") ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          try {
+            const pacote = await cotasCvm(lista);
+            res.statusCode = 200;
+            res.setHeader("content-type", "application/json");
+            res.setHeader("cache-control", "no-store");
+            res.end(JSON.stringify(pacote));
+          } catch (err) {
+            res.statusCode = 502;
+            res.setHeader("content-type", "application/json");
+            res.end(JSON.stringify({ error: err instanceof Error ? err.message : "cvm" }));
+          }
+          return;
+        }
         if (pathOnly !== "/proxy/cotacao") {
           next();
           return;
@@ -104,7 +124,7 @@ export function cotacaoProxyPlugin() {
           const events = u.searchParams.get("events");
           const dest =
             modo === "resumo"
-              ? `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=price,summaryDetail`
+              ? `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=financialData,price`
               : period1 && period2
                 ? `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&period1=${encodeURIComponent(period1)}&period2=${encodeURIComponent(period2)}${events ? `&events=${encodeURIComponent(events)}` : ""}`
                 : `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${encodeURIComponent(range)}${events ? `&events=${encodeURIComponent(events)}` : ""}`;

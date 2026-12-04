@@ -10,7 +10,8 @@ export type MetricaMeta =
   | "aluguel_ano"
   | "custo_imoveis"
   | "aportes_ano"
-  | "patrimonio_mercado";
+  | "patrimonio_mercado"
+  | "peso_categoria";
 
 export type Meta = {
   id: number;
@@ -18,6 +19,7 @@ export type Meta = {
   metrica: MetricaMeta;
   alvo: number;
   ate: string | null;
+  categoria: string | null;
   atual: number;
 };
 
@@ -25,7 +27,7 @@ function num(v: unknown): number {
   return typeof v === "number" ? v : Number(v) || 0;
 }
 
-async function valorMetrica(metrica: MetricaMeta): Promise<number> {
+async function valorMetrica(metrica: MetricaMeta, categoria: string | null): Promise<number> {
   const db = await getDb();
   const agora = new Date();
   const ano = agora.getFullYear();
@@ -89,6 +91,14 @@ async function valorMetrica(metrica: MetricaMeta): Promise<number> {
     const { listarCarteira } = await import("@/services/investimento-service");
     return (await listarCarteira()).variacaoGrupos.reduce((s, g) => s + g.valor, 0);
   }
+  if (metrica === "peso_categoria") {
+    const { listarCarteira } = await import("@/services/investimento-service");
+    const grupos = (await listarCarteira()).variacaoGrupos.filter((g) => g.grupo !== "Imóveis");
+    const total = grupos.reduce((s, g) => s + g.valor, 0);
+    if (!total || !categoria) return 0;
+    const parte = grupos.find((g) => g.grupo === categoria)?.valor ?? 0;
+    return (parte / total) * 100;
+  }
   const filtro = metrica === "proventos_mes" ? `substr(data,1,7) = '${ano}-${mes}'` : `substr(data,1,4) = '${ano}'`;
   return num(
     consultar(
@@ -107,17 +117,19 @@ async function valorMetrica(metrica: MetricaMeta): Promise<number> {
 
 export async function listarMetas(): Promise<Meta[]> {
   const db = await getDb();
-  const rows = consultar(db, `SELECT id, nome, metrica, alvo, ate FROM metas ORDER BY id DESC`);
+  const rows = consultar(db, `SELECT id, nome, metrica, alvo, ate, categoria FROM metas ORDER BY id DESC`);
   const out: Meta[] = [];
   for (const r of rows) {
     const metrica = (String(r.metrica) || "proventos_mes") as MetricaMeta;
+    const categoria = r.categoria == null || String(r.categoria) === "" ? null : String(r.categoria);
     out.push({
       id: num(r.id),
       nome: String(r.nome),
       metrica,
       alvo: num(r.alvo),
       ate: r.ate == null ? null : String(r.ate),
-      atual: await valorMetrica(metrica),
+      categoria,
+      atual: await valorMetrica(metrica, categoria),
     });
   }
   return out;
@@ -128,13 +140,15 @@ export async function criarMeta(input: {
   metrica: MetricaMeta;
   alvo: number;
   ate?: string | null;
+  categoria?: string | null;
 }): Promise<void> {
   const db = await getDb();
-  executar(db, `INSERT INTO metas (nome, metrica, alvo, ate, created_at) VALUES (?, ?, ?, ?, ?)`, [
+  executar(db, `INSERT INTO metas (nome, metrica, alvo, ate, categoria, created_at) VALUES (?, ?, ?, ?, ?, ?)`, [
     input.nome.trim(),
     input.metrica,
     input.alvo,
     input.ate || null,
+    input.categoria || null,
     new Date().toISOString(),
   ]);
   await salvarDb();

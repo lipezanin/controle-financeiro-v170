@@ -85,6 +85,7 @@ const NAV: {
       { label: "Carteira inativa", to: "/investimentos", search: { aba: "inativa" } },
       { label: "Histórico e Análise de Ativos", to: "/investimentos", search: { aba: "historico" } },
       { label: "Proventos recebidos", to: "/proventos" },
+      { label: "Fundos de investimento", to: "/fundos" },
       { label: "Transações", to: "/transacoes", search: { livro: "bolsa" } },
     ],
   },
@@ -136,13 +137,13 @@ const NAV: {
   },
   {
     label: "Financeiro",
-    hint: "Contas a pagar e a receber",
+    hint: "Rendimentos e despesas",
     icon: Wallet,
     to: "/financeiro",
     filhos: [
       { label: "Painel", to: "/financeiro" },
-      { label: "Conta a receber", to: "/lancamentos", search: { tipo: "rend" } },
-      { label: "Conta a pagar", to: "/lancamentos", search: { tipo: "desp" } },
+      { label: "Rendimentos", to: "/lancamentos", search: { tipo: "rend" } },
+      { label: "Despesas", to: "/lancamentos", search: { tipo: "desp" } },
     ],
   },
   {

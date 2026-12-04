@@ -199,8 +199,10 @@ export function GraficoYoc({ dados }: { dados: { data: string; yoc: number | nul
 
 export function GraficoPrecoAtivo({
   dados,
+  nome = "Fechamento",
 }: {
   dados: { data: string; preco: number }[];
+  nome?: string;
 }) {
   const serie = dados.map((d) => ({ data: d.data.slice(0, 10), preco: d.preco }));
   return (
@@ -217,7 +219,7 @@ export function GraficoPrecoAtivo({
             contentStyle={tooltip}
             formatter={(v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
           />
-          <Line type="monotone" dataKey="preco" name="Fechamento" stroke={CORES.accent} strokeWidth={2} dot={false} />
+          <Line type="monotone" dataKey="preco" name={nome} stroke={CORES.accent} strokeWidth={2} dot={false} />
       </ZoomLinha>
   );
 }

@@ -313,6 +313,66 @@ function migrarSchema(db: Database): void {
       PRIMARY KEY (titulo_id, data)
     )
   `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS fundos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nome TEXT NOT NULL,
+      cnpj TEXT,
+      classe TEXT NOT NULL,
+      instituicao TEXT,
+      conta_id INTEGER,
+      data_inicio TEXT,
+      cotas REAL NOT NULL DEFAULT 0,
+      custo REAL NOT NULL DEFAULT 0,
+      cota_media REAL,
+      cota_atual REAL,
+      valor_mercado REAL,
+      status TEXT NOT NULL DEFAULT 'Ativo',
+      updated_at TEXT,
+      sync_status TEXT,
+      deleted_at TEXT
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS fundos_movimentos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      fundo_id INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      tipo TEXT NOT NULL,
+      valor_bruto REAL,
+      cotas REAL,
+      cota REAL,
+      principal REAL,
+      rendimento REAL,
+      ir REAL,
+      valor_liquido REAL,
+      cotas_restantes REAL,
+      custo_restante REAL,
+      observacao TEXT
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS fundos_cotas (
+      cnpj TEXT NOT NULL,
+      data TEXT NOT NULL,
+      cota REAL NOT NULL,
+      PRIMARY KEY (cnpj, data)
+    )
+  `);
+  garantirColuna(db, "fundos", "data_cota", "TEXT");
+  db.run(`
+    CREATE TABLE IF NOT EXISTS alvos_preco (
+      ticker TEXT PRIMARY KEY,
+      preco_venda REAL,
+      preco_compra REAL
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS alocacao_alvo (
+      categoria TEXT PRIMARY KEY,
+      alvo REAL NOT NULL
+    )
+  `);
   db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '12')");
 }
 

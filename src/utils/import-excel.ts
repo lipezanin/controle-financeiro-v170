@@ -117,6 +117,7 @@ export function reconstruirPosicoes(db: Database): void {
       SELECT ticker, categoria, MAX(id) AS id
       FROM transacoes
       WHERE ticker IS NOT NULL
+        AND COALESCE(categoria, '') <> 'Fundos de Investimento'
       GROUP BY ticker, categoria
     ) u ON u.id = t.id
   `);
@@ -138,6 +139,23 @@ export function reconstruirPosicoes(db: Database): void {
     FROM renda_fixa
     WHERE COALESCE(status, 'Ativo') <> 'Resgatado'
       AND valor_aplicado IS NOT NULL
+  `);
+  db.run(`
+    INSERT OR IGNORE INTO posicoes (
+      ticker, categoria, emissor, quantidade, preco_medio,
+      preco_atual, valor_investido, valor_atual, ativa
+    )
+    SELECT
+      nome,
+      'Fundos de Investimento',
+      instituicao,
+      cotas,
+      cota_media,
+      cota_atual,
+      custo,
+      COALESCE(valor_mercado, custo),
+      CASE WHEN COALESCE(status, 'Ativo') = 'Ativo' AND COALESCE(cotas, 0) > 0 THEN 1 ELSE 0 END
+    FROM fundos
   `);
 }
 

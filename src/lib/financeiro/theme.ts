@@ -43,11 +43,13 @@ export const CORES_CLASSE = [
   "#94a3b8",
   "#3b82f6",
   "#a3e635",
+  "#0ea5e9",
 ] as const;
 
 export const CLASSES_INVESTIMENTO = [
   "Renda Fixa",
   "Fundos Imobiliários",
+  "Fundos de Investimento",
   "Ações",
   "ETF's Nacionais",
   "Imóveis",

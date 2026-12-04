@@ -203,6 +203,7 @@ export const SEMENTES_CADASTRO: Record<string, string[]> = {
     "Tesouro IPCA+",
     "Tesouro Pré Fixado",
     "Fundos Imobiliários",
+    "Fundos de Investimento",
     "Ações",
     "ETF Brasil",
     "Imóvel",

@@ -387,6 +387,31 @@ export async function calcularMotorMensal(anoForcado?: number): Promise<ResumoIr
     jaLiquidado.add(`${dia}|${ticker}`);
   }
 
+  for (const r of consultar(
+    db,
+    `SELECT m.data AS data, m.tipo AS tipo, m.rendimento AS rendimento, m.ir AS ir, f.nome AS nome
+     FROM fundos_movimentos m
+     JOIN fundos f ON f.id = m.fundo_id
+     WHERE m.tipo IN ('Resgate', 'Come-cotas')`,
+  )) {
+    const dt = parseIso(campo(r, "data"));
+    if (!dt || dt.ano !== ano) continue;
+    const ganho = num(campo(r, "rendimento"));
+    const ir = Math.max(0, num(campo(r, "ir")));
+    if (ganho <= 0.004 && ir <= 0.004) continue;
+    const bruto = Math.max(0, ganho);
+    demais[dt.mes] += bruto;
+    irRetido[dt.mes] += ir;
+    origens.push({
+      mes: dt.mes,
+      data: str(campo(r, "data")).slice(0, 10),
+      origem: str(campo(r, "tipo")) === "Come-cotas" ? "Come-cotas" : "Fundo",
+      ativo: str(campo(r, "nome")) || "—",
+      detalhe: "Ganho entra na base do IRPFM. O IR já retido vira crédito.",
+      valor: bruto,
+    });
+  }
+
   const gcObrig = Array(13).fill(0);
   const gcNac = Array(13).fill(0);
   const vendasNac = Array(13).fill(0);
