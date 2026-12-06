@@ -30,7 +30,7 @@ export type LinhaAlocacao = {
 export async function lerAlvosAlocacao(): Promise<Map<string, number>> {
   const db = await getDb();
   const mapa = new Map<string, number>();
-  for (const r of consultar(db, `SELECT categoria, alvo FROM alocacao_alvo`)) {
+  for (const r of consultar(db, `SELECT categoria, alvo FROM alocacao_alvo WHERE deleted_at IS NULL OR TRIM(COALESCE(deleted_at,'')) = ''`)) {
     const nome = String(r.categoria ?? "").trim();
     const alvo = Number(r.alvo);
     if (nome && Number.isFinite(alvo)) mapa.set(nome, alvo);
@@ -54,13 +54,17 @@ export async function salvarAlvoAlocacao(categoria: string, alvoPct: number): Pr
   const db = await getDb();
   const alvo = Math.round(alvoPct * 100) / 100;
   if (alvo <= 0) {
-    executar(db, `DELETE FROM alocacao_alvo WHERE categoria = ?`, [nome]);
+    executar(
+      db,
+      `UPDATE alocacao_alvo SET alvo = 0, deleted_at = ?, sync_status = 'pending', updated_at = ? WHERE categoria = ?`,
+      [new Date().toISOString(), new Date().toISOString(), nome],
+    );
   } else {
     executar(
       db,
-      `INSERT INTO alocacao_alvo (categoria, alvo) VALUES (?, ?)
-       ON CONFLICT(categoria) DO UPDATE SET alvo = excluded.alvo`,
-      [nome, alvo],
+      `INSERT INTO alocacao_alvo (categoria, alvo, sync_status, deleted_at, updated_at) VALUES (?, ?, 'pending', NULL, ?)
+       ON CONFLICT(categoria) DO UPDATE SET alvo = excluded.alvo, sync_status = 'pending', deleted_at = NULL, updated_at = excluded.updated_at`,
+      [nome, alvo, new Date().toISOString()],
     );
   }
   await salvarDb();

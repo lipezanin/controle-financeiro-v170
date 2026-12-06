@@ -373,8 +373,27 @@ function movimentosDaConta(db: Awaited<ReturnType<typeof getDb>>, conta: Conta, 
     }
   };
 
+  function pernasTransferencia() {
+    for (const r of consultar(db, `SELECT * FROM transacoes`)) {
+      if (!viva(r) || txt(r.tipo_operacao) !== "Transferência") continue;
+      const moeda = txt(r.moeda) || "BRL";
+      if (moeda !== conta.moeda) continue;
+      const valor = conta.moeda === "BRL" ? num(r.valor_brl) : num(r.valor_orig) || num(r.valor_brl);
+      if (!valor) continue;
+      const data = txt(r.data).slice(0, 10);
+      const desc = txt(r.observacao) || "Transferência";
+      if (num(r.conta_id) === conta.id) {
+        movs.push({ data, centavos: -paraCentavos(valor), futuro: data > hoje, descricao: desc, origem: "Transferência" });
+      }
+      if (num(r.conta_destino_id) === conta.id) {
+        movs.push({ data, centavos: paraCentavos(valor), futuro: data > hoje, descricao: desc, origem: "Transferência" });
+      }
+    }
+  }
+
   if (conta.moeda !== "BRL") {
     pernasCambio();
+    pernasTransferencia();
     return movs;
   }
 
@@ -475,6 +494,7 @@ export async function transferirEntreContas(input: {
   origemId: number;
   destinoId: number;
   valor: number;
+  valorDestino?: number;
   descricao?: string;
 }): Promise<void> {
   if (!input.data) throw new Error("Informe a data.");
@@ -484,17 +504,46 @@ export async function transferirEntreContas(input: {
   const origem = todas.find((c) => c.id === input.origemId);
   const destino = todas.find((c) => c.id === input.destinoId);
   if (!origem || !destino) throw new Error("Conta não encontrada.");
-  if (origem.moeda !== destino.moeda) {
-    throw new Error("Transferência só entre contas da mesma moeda. Para trocar de moeda, use Câmbio.");
-  }
   if (ehCaixa(origem) && ehCaixa(destino)) throw new Error("Escolha uma conta que não seja o caixa.");
+  const desc = input.descricao?.trim() || `Transferência ${origem.apelido} → ${destino.apelido}`;
+  if (origem.moeda !== destino.moeda) {
+    const entra = input.valorDestino ?? 0;
+    if (!(entra > 0)) throw new Error("Informe o valor que entra na conta de destino.");
+    if (origem.moeda === "BRL") {
+      const { lancarCompraMoeda } = await import("@/services/caixa-cambio-service");
+      await lancarCompraMoeda({
+        data: input.data,
+        moeda: destino.moeda,
+        quantidade: entra,
+        valorBrl: input.valor,
+        descricao: desc,
+        contaOrigemId: origem.id,
+        contaDestinoId: destino.id,
+      });
+      return;
+    }
+    if (destino.moeda === "BRL") {
+      const { lancarVendaMoeda } = await import("@/services/caixa-cambio-service");
+      await lancarVendaMoeda({
+        data: input.data,
+        moeda: origem.moeda,
+        quantidade: input.valor,
+        valorBrl: entra,
+        descricao: desc,
+        contaOrigemId: origem.id,
+        contaDestinoId: destino.id,
+      });
+      return;
+    }
+    throw new Error("Para trocar duas moedas estrangeiras, passe por uma conta em reais.");
+  }
   const db = await getDb();
   if (ehCaixa(origem) || ehCaixa(destino)) {
     executar(db, `INSERT INTO caixa_fisico (data, tipo, valor, descricao) VALUES (?, ?, ?, ?)`, [
       input.data,
       ehCaixa(origem) ? "Saque" : "Depósito",
       input.valor,
-      input.descricao?.trim() || `Transferência ${origem.apelido} → ${destino.apelido}`,
+      desc,
     ]);
   }
   const emReais = origem.moeda === "BRL";
@@ -514,7 +563,7 @@ export async function transferirEntreContas(input: {
       input.valor,
       origem.id,
       destino.id,
-      input.descricao?.trim() || `Transferência ${origem.apelido} → ${destino.apelido}`,
+      desc,
     ],
   );
   await salvarDb();

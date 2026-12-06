@@ -18,6 +18,11 @@ export const TABELAS_ESPELHO = [
   "cotacoes_ativos",
   "cotacoes_cambio",
   "snapshots_patrimonio",
+  "fundos",
+  "fundos_movimentos",
+  "fundos_cotas",
+  "alocacao_alvo",
+  "alvos_preco",
 ] as const;
 
 export type TabelaEspelho = (typeof TABELAS_ESPELHO)[number];

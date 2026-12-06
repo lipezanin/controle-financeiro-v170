@@ -17,15 +17,34 @@ import { Route as ContasRouteImport } from './routes/contas'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as FundosRouteImport } from './routes/fundos'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
+import { Route as ImoveisAquisicaoRouteImport } from './routes/imoveis-aquisicao'
+import { Route as ImoveisCustoRouteImport } from './routes/imoveis-custo'
+import { Route as ImoveisManutencaoRouteImport } from './routes/imoveis-manutencao'
+import { Route as ImoveisTransacoesRouteImport } from './routes/imoveis-transacoes'
 import { Route as InvestimentosRouteImport } from './routes/investimentos'
+import { Route as InvestimentosHistoricoRouteImport } from './routes/investimentos-historico'
+import { Route as InvestimentosInativaRouteImport } from './routes/investimentos-inativa'
 import { Route as IrpfRouteImport } from './routes/irpf'
+import { Route as IrpfFiscalRouteImport } from './routes/irpf-fiscal'
+import { Route as IrpfRelatorioRouteImport } from './routes/irpf-relatorio'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as LancarCaixaRouteImport } from './routes/lancar-caixa'
+import { Route as LancarConferenciaRouteImport } from './routes/lancar-conferencia'
+import { Route as LancarCreditoRouteImport } from './routes/lancar-credito'
+import { Route as LancarDespesaRouteImport } from './routes/lancar-despesa'
+import { Route as LancarNotaRouteImport } from './routes/lancar-nota'
+import { Route as LancarProventoRouteImport } from './routes/lancar-provento'
+import { Route as LancarRendimentoRouteImport } from './routes/lancar-rendimento'
+import { Route as LancarRfIntRouteImport } from './routes/lancar-rf-int'
 import { Route as ManutencaoRouteImport } from './routes/manutencao'
 import { Route as MetasRouteImport } from './routes/metas'
 import { Route as PatrimonioRouteImport } from './routes/patrimonio'
 import { Route as ProventosRouteImport } from './routes/proventos'
 import { Route as RendaFixaRouteImport } from './routes/renda-fixa'
+import { Route as RendaFixaInternacionalRouteImport } from './routes/renda-fixa-internacional'
+import { Route as RendaFixaTitulosRouteImport } from './routes/renda-fixa-titulos'
 import { Route as TransacoesRouteImport } from './routes/transacoes'
+import { Route as TransferenciaRouteImport } from './routes/transferencia'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -67,9 +86,39 @@ const ImoveisRoute = ImoveisRouteImport.update({
   path: '/imoveis',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImoveisAquisicaoRoute = ImoveisAquisicaoRouteImport.update({
+  id: '/imoveis-aquisicao',
+  path: '/imoveis-aquisicao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImoveisCustoRoute = ImoveisCustoRouteImport.update({
+  id: '/imoveis-custo',
+  path: '/imoveis-custo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImoveisManutencaoRoute = ImoveisManutencaoRouteImport.update({
+  id: '/imoveis-manutencao',
+  path: '/imoveis-manutencao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImoveisTransacoesRoute = ImoveisTransacoesRouteImport.update({
+  id: '/imoveis-transacoes',
+  path: '/imoveis-transacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvestimentosRoute = InvestimentosRouteImport.update({
   id: '/investimentos',
   path: '/investimentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvestimentosHistoricoRoute = InvestimentosHistoricoRouteImport.update({
+  id: '/investimentos-historico',
+  path: '/investimentos-historico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvestimentosInativaRoute = InvestimentosInativaRouteImport.update({
+  id: '/investimentos-inativa',
+  path: '/investimentos-inativa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IrpfRoute = IrpfRouteImport.update({
@@ -77,9 +126,59 @@ const IrpfRoute = IrpfRouteImport.update({
   path: '/irpf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IrpfFiscalRoute = IrpfFiscalRouteImport.update({
+  id: '/irpf-fiscal',
+  path: '/irpf-fiscal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IrpfRelatorioRoute = IrpfRelatorioRouteImport.update({
+  id: '/irpf-relatorio',
+  path: '/irpf-relatorio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarCaixaRoute = LancarCaixaRouteImport.update({
+  id: '/lancar-caixa',
+  path: '/lancar-caixa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarConferenciaRoute = LancarConferenciaRouteImport.update({
+  id: '/lancar-conferencia',
+  path: '/lancar-conferencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarCreditoRoute = LancarCreditoRouteImport.update({
+  id: '/lancar-credito',
+  path: '/lancar-credito',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarDespesaRoute = LancarDespesaRouteImport.update({
+  id: '/lancar-despesa',
+  path: '/lancar-despesa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarNotaRoute = LancarNotaRouteImport.update({
+  id: '/lancar-nota',
+  path: '/lancar-nota',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarProventoRoute = LancarProventoRouteImport.update({
+  id: '/lancar-provento',
+  path: '/lancar-provento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarRendimentoRoute = LancarRendimentoRouteImport.update({
+  id: '/lancar-rendimento',
+  path: '/lancar-rendimento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancarRfIntRoute = LancarRfIntRouteImport.update({
+  id: '/lancar-rf-int',
+  path: '/lancar-rf-int',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManutencaoRoute = ManutencaoRouteImport.update({
@@ -107,9 +206,24 @@ const RendaFixaRoute = RendaFixaRouteImport.update({
   path: '/renda-fixa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RendaFixaInternacionalRoute = RendaFixaInternacionalRouteImport.update({
+  id: '/renda-fixa-internacional',
+  path: '/renda-fixa-internacional',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RendaFixaTitulosRoute = RendaFixaTitulosRouteImport.update({
+  id: '/renda-fixa-titulos',
+  path: '/renda-fixa-titulos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransacoesRoute = TransacoesRouteImport.update({
   id: '/transacoes',
   path: '/transacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransferenciaRoute = TransferenciaRouteImport.update({
+  id: '/transferencia',
+  path: '/transferencia',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -122,15 +236,34 @@ export interface FileRoutesByFullPath {
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
+  '/imoveis-aquisicao': typeof ImoveisAquisicaoRoute
+  '/imoveis-custo': typeof ImoveisCustoRoute
+  '/imoveis-manutencao': typeof ImoveisManutencaoRoute
+  '/imoveis-transacoes': typeof ImoveisTransacoesRoute
   '/investimentos': typeof InvestimentosRoute
+  '/investimentos-historico': typeof InvestimentosHistoricoRoute
+  '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
+  '/lancar-caixa': typeof LancarCaixaRoute
+  '/lancar-conferencia': typeof LancarConferenciaRoute
+  '/lancar-credito': typeof LancarCreditoRoute
+  '/lancar-despesa': typeof LancarDespesaRoute
+  '/lancar-nota': typeof LancarNotaRoute
+  '/lancar-provento': typeof LancarProventoRoute
+  '/lancar-rendimento': typeof LancarRendimentoRoute
+  '/lancar-rf-int': typeof LancarRfIntRoute
   '/manutencao': typeof ManutencaoRoute
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
   '/renda-fixa': typeof RendaFixaRoute
+  '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
+  '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
+  '/transferencia': typeof TransferenciaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,15 +274,34 @@ export interface FileRoutesByTo {
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
+  '/imoveis-aquisicao': typeof ImoveisAquisicaoRoute
+  '/imoveis-custo': typeof ImoveisCustoRoute
+  '/imoveis-manutencao': typeof ImoveisManutencaoRoute
+  '/imoveis-transacoes': typeof ImoveisTransacoesRoute
   '/investimentos': typeof InvestimentosRoute
+  '/investimentos-historico': typeof InvestimentosHistoricoRoute
+  '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
+  '/lancar-caixa': typeof LancarCaixaRoute
+  '/lancar-conferencia': typeof LancarConferenciaRoute
+  '/lancar-credito': typeof LancarCreditoRoute
+  '/lancar-despesa': typeof LancarDespesaRoute
+  '/lancar-nota': typeof LancarNotaRoute
+  '/lancar-provento': typeof LancarProventoRoute
+  '/lancar-rendimento': typeof LancarRendimentoRoute
+  '/lancar-rf-int': typeof LancarRfIntRoute
   '/manutencao': typeof ManutencaoRoute
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
   '/renda-fixa': typeof RendaFixaRoute
+  '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
+  '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
+  '/transferencia': typeof TransferenciaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,15 +313,34 @@ export interface FileRoutesById {
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
+  '/imoveis-aquisicao': typeof ImoveisAquisicaoRoute
+  '/imoveis-custo': typeof ImoveisCustoRoute
+  '/imoveis-manutencao': typeof ImoveisManutencaoRoute
+  '/imoveis-transacoes': typeof ImoveisTransacoesRoute
   '/investimentos': typeof InvestimentosRoute
+  '/investimentos-historico': typeof InvestimentosHistoricoRoute
+  '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
+  '/lancar-caixa': typeof LancarCaixaRoute
+  '/lancar-conferencia': typeof LancarConferenciaRoute
+  '/lancar-credito': typeof LancarCreditoRoute
+  '/lancar-despesa': typeof LancarDespesaRoute
+  '/lancar-nota': typeof LancarNotaRoute
+  '/lancar-provento': typeof LancarProventoRoute
+  '/lancar-rendimento': typeof LancarRendimentoRoute
+  '/lancar-rf-int': typeof LancarRfIntRoute
   '/manutencao': typeof ManutencaoRoute
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
   '/renda-fixa': typeof RendaFixaRoute
+  '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
+  '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
+  '/transferencia': typeof TransferenciaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -182,15 +353,34 @@ export interface FileRouteTypes {
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
+    | '/imoveis-aquisicao'
+    | '/imoveis-custo'
+    | '/imoveis-manutencao'
+    | '/imoveis-transacoes'
     | '/investimentos'
+    | '/investimentos-historico'
+    | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-fiscal'
+    | '/irpf-relatorio'
     | '/lancamentos'
+    | '/lancar-caixa'
+    | '/lancar-conferencia'
+    | '/lancar-credito'
+    | '/lancar-despesa'
+    | '/lancar-nota'
+    | '/lancar-provento'
+    | '/lancar-rendimento'
+    | '/lancar-rf-int'
     | '/manutencao'
     | '/metas'
     | '/patrimonio'
     | '/proventos'
     | '/renda-fixa'
+    | '/renda-fixa-internacional'
+    | '/renda-fixa-titulos'
     | '/transacoes'
+    | '/transferencia'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -201,15 +391,34 @@ export interface FileRouteTypes {
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
+    | '/imoveis-aquisicao'
+    | '/imoveis-custo'
+    | '/imoveis-manutencao'
+    | '/imoveis-transacoes'
     | '/investimentos'
+    | '/investimentos-historico'
+    | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-fiscal'
+    | '/irpf-relatorio'
     | '/lancamentos'
+    | '/lancar-caixa'
+    | '/lancar-conferencia'
+    | '/lancar-credito'
+    | '/lancar-despesa'
+    | '/lancar-nota'
+    | '/lancar-provento'
+    | '/lancar-rendimento'
+    | '/lancar-rf-int'
     | '/manutencao'
     | '/metas'
     | '/patrimonio'
     | '/proventos'
     | '/renda-fixa'
+    | '/renda-fixa-internacional'
+    | '/renda-fixa-titulos'
     | '/transacoes'
+    | '/transferencia'
   id:
     | '__root__'
     | '/'
@@ -220,15 +429,34 @@ export interface FileRouteTypes {
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
+    | '/imoveis-aquisicao'
+    | '/imoveis-custo'
+    | '/imoveis-manutencao'
+    | '/imoveis-transacoes'
     | '/investimentos'
+    | '/investimentos-historico'
+    | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-fiscal'
+    | '/irpf-relatorio'
     | '/lancamentos'
+    | '/lancar-caixa'
+    | '/lancar-conferencia'
+    | '/lancar-credito'
+    | '/lancar-despesa'
+    | '/lancar-nota'
+    | '/lancar-provento'
+    | '/lancar-rendimento'
+    | '/lancar-rf-int'
     | '/manutencao'
     | '/metas'
     | '/patrimonio'
     | '/proventos'
     | '/renda-fixa'
+    | '/renda-fixa-internacional'
+    | '/renda-fixa-titulos'
     | '/transacoes'
+    | '/transferencia'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -240,15 +468,34 @@ export interface RootRouteChildren {
   FinanceiroRoute: typeof FinanceiroRoute
   FundosRoute: typeof FundosRoute
   ImoveisRoute: typeof ImoveisRoute
+  ImoveisAquisicaoRoute: typeof ImoveisAquisicaoRoute
+  ImoveisCustoRoute: typeof ImoveisCustoRoute
+  ImoveisManutencaoRoute: typeof ImoveisManutencaoRoute
+  ImoveisTransacoesRoute: typeof ImoveisTransacoesRoute
   InvestimentosRoute: typeof InvestimentosRoute
+  InvestimentosHistoricoRoute: typeof InvestimentosHistoricoRoute
+  InvestimentosInativaRoute: typeof InvestimentosInativaRoute
   IrpfRoute: typeof IrpfRoute
+  IrpfFiscalRoute: typeof IrpfFiscalRoute
+  IrpfRelatorioRoute: typeof IrpfRelatorioRoute
   LancamentosRoute: typeof LancamentosRoute
+  LancarCaixaRoute: typeof LancarCaixaRoute
+  LancarConferenciaRoute: typeof LancarConferenciaRoute
+  LancarCreditoRoute: typeof LancarCreditoRoute
+  LancarDespesaRoute: typeof LancarDespesaRoute
+  LancarNotaRoute: typeof LancarNotaRoute
+  LancarProventoRoute: typeof LancarProventoRoute
+  LancarRendimentoRoute: typeof LancarRendimentoRoute
+  LancarRfIntRoute: typeof LancarRfIntRoute
   ManutencaoRoute: typeof ManutencaoRoute
   MetasRoute: typeof MetasRoute
   PatrimonioRoute: typeof PatrimonioRoute
   ProventosRoute: typeof ProventosRoute
   RendaFixaRoute: typeof RendaFixaRoute
+  RendaFixaInternacionalRoute: typeof RendaFixaInternacionalRoute
+  RendaFixaTitulosRoute: typeof RendaFixaTitulosRoute
   TransacoesRoute: typeof TransacoesRoute
+  TransferenciaRoute: typeof TransferenciaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -309,11 +556,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImoveisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/imoveis-aquisicao': {
+      id: '/imoveis-aquisicao'
+      path: '/imoveis-aquisicao'
+      fullPath: '/imoveis-aquisicao'
+      preLoaderRoute: typeof ImoveisAquisicaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imoveis-custo': {
+      id: '/imoveis-custo'
+      path: '/imoveis-custo'
+      fullPath: '/imoveis-custo'
+      preLoaderRoute: typeof ImoveisCustoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imoveis-manutencao': {
+      id: '/imoveis-manutencao'
+      path: '/imoveis-manutencao'
+      fullPath: '/imoveis-manutencao'
+      preLoaderRoute: typeof ImoveisManutencaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imoveis-transacoes': {
+      id: '/imoveis-transacoes'
+      path: '/imoveis-transacoes'
+      fullPath: '/imoveis-transacoes'
+      preLoaderRoute: typeof ImoveisTransacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/investimentos': {
       id: '/investimentos'
       path: '/investimentos'
       fullPath: '/investimentos'
       preLoaderRoute: typeof InvestimentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/investimentos-historico': {
+      id: '/investimentos-historico'
+      path: '/investimentos-historico'
+      fullPath: '/investimentos-historico'
+      preLoaderRoute: typeof InvestimentosHistoricoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/investimentos-inativa': {
+      id: '/investimentos-inativa'
+      path: '/investimentos-inativa'
+      fullPath: '/investimentos-inativa'
+      preLoaderRoute: typeof InvestimentosInativaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/irpf': {
@@ -323,11 +612,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IrpfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/irpf-fiscal': {
+      id: '/irpf-fiscal'
+      path: '/irpf-fiscal'
+      fullPath: '/irpf-fiscal'
+      preLoaderRoute: typeof IrpfFiscalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/irpf-relatorio': {
+      id: '/irpf-relatorio'
+      path: '/irpf-relatorio'
+      fullPath: '/irpf-relatorio'
+      preLoaderRoute: typeof IrpfRelatorioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lancamentos': {
       id: '/lancamentos'
       path: '/lancamentos'
       fullPath: '/lancamentos'
       preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-caixa': {
+      id: '/lancar-caixa'
+      path: '/lancar-caixa'
+      fullPath: '/lancar-caixa'
+      preLoaderRoute: typeof LancarCaixaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-conferencia': {
+      id: '/lancar-conferencia'
+      path: '/lancar-conferencia'
+      fullPath: '/lancar-conferencia'
+      preLoaderRoute: typeof LancarConferenciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-credito': {
+      id: '/lancar-credito'
+      path: '/lancar-credito'
+      fullPath: '/lancar-credito'
+      preLoaderRoute: typeof LancarCreditoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-despesa': {
+      id: '/lancar-despesa'
+      path: '/lancar-despesa'
+      fullPath: '/lancar-despesa'
+      preLoaderRoute: typeof LancarDespesaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-nota': {
+      id: '/lancar-nota'
+      path: '/lancar-nota'
+      fullPath: '/lancar-nota'
+      preLoaderRoute: typeof LancarNotaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-provento': {
+      id: '/lancar-provento'
+      path: '/lancar-provento'
+      fullPath: '/lancar-provento'
+      preLoaderRoute: typeof LancarProventoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-rendimento': {
+      id: '/lancar-rendimento'
+      path: '/lancar-rendimento'
+      fullPath: '/lancar-rendimento'
+      preLoaderRoute: typeof LancarRendimentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancar-rf-int': {
+      id: '/lancar-rf-int'
+      path: '/lancar-rf-int'
+      fullPath: '/lancar-rf-int'
+      preLoaderRoute: typeof LancarRfIntRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manutencao': {
@@ -365,11 +724,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RendaFixaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/renda-fixa-internacional': {
+      id: '/renda-fixa-internacional'
+      path: '/renda-fixa-internacional'
+      fullPath: '/renda-fixa-internacional'
+      preLoaderRoute: typeof RendaFixaInternacionalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/renda-fixa-titulos': {
+      id: '/renda-fixa-titulos'
+      path: '/renda-fixa-titulos'
+      fullPath: '/renda-fixa-titulos'
+      preLoaderRoute: typeof RendaFixaTitulosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transacoes': {
       id: '/transacoes'
       path: '/transacoes'
       fullPath: '/transacoes'
       preLoaderRoute: typeof TransacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transferencia': {
+      id: '/transferencia'
+      path: '/transferencia'
+      fullPath: '/transferencia'
+      preLoaderRoute: typeof TransferenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -384,15 +764,34 @@ const rootRouteChildren: RootRouteChildren = {
   FinanceiroRoute: FinanceiroRoute,
   FundosRoute: FundosRoute,
   ImoveisRoute: ImoveisRoute,
+  ImoveisAquisicaoRoute: ImoveisAquisicaoRoute,
+  ImoveisCustoRoute: ImoveisCustoRoute,
+  ImoveisManutencaoRoute: ImoveisManutencaoRoute,
+  ImoveisTransacoesRoute: ImoveisTransacoesRoute,
   InvestimentosRoute: InvestimentosRoute,
+  InvestimentosHistoricoRoute: InvestimentosHistoricoRoute,
+  InvestimentosInativaRoute: InvestimentosInativaRoute,
   IrpfRoute: IrpfRoute,
+  IrpfFiscalRoute: IrpfFiscalRoute,
+  IrpfRelatorioRoute: IrpfRelatorioRoute,
   LancamentosRoute: LancamentosRoute,
+  LancarCaixaRoute: LancarCaixaRoute,
+  LancarConferenciaRoute: LancarConferenciaRoute,
+  LancarCreditoRoute: LancarCreditoRoute,
+  LancarDespesaRoute: LancarDespesaRoute,
+  LancarNotaRoute: LancarNotaRoute,
+  LancarProventoRoute: LancarProventoRoute,
+  LancarRendimentoRoute: LancarRendimentoRoute,
+  LancarRfIntRoute: LancarRfIntRoute,
   ManutencaoRoute: ManutencaoRoute,
   MetasRoute: MetasRoute,
   PatrimonioRoute: PatrimonioRoute,
   ProventosRoute: ProventosRoute,
   RendaFixaRoute: RendaFixaRoute,
+  RendaFixaInternacionalRoute: RendaFixaInternacionalRoute,
+  RendaFixaTitulosRoute: RendaFixaTitulosRoute,
   TransacoesRoute: TransacoesRoute,
+  TransferenciaRoute: TransferenciaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -4,6 +4,7 @@
  */
 import { lerLatest } from "../latest-release.mjs";
 import { cotasCvm } from "../cota-fundo.mjs";
+import { montarCatalogo } from "../catalogo-tickers.mjs";
 
 const TESOURO_CSV =
   "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv";
@@ -75,6 +76,20 @@ export default async function cotacaoProxy(
       });
     } catch (err) {
       return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "busca" }), {
+        status: 502,
+        headers: { "content-type": "application/json" },
+      });
+    }
+  }
+
+  if (path === "/proxy/catalogo") {
+    try {
+      const itens = await montarCatalogo();
+      return new Response(JSON.stringify({ itens }), {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "catalogo" }), {
         status: 502,
         headers: { "content-type": "application/json" },
       });

@@ -23,6 +23,10 @@ export const Route = createFileRoute("/transacoes")({
 
 function Pagina() {
   const { livro } = Route.useSearch();
+  return <TelaTransacoes livro={livro} />;
+}
+
+export function TelaTransacoes({ livro }: { livro: "bolsa" | "imoveis" }) {
   const [linhas, setLinhas] = useState<LinhaTransacao[]>([]);
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<LinhaTransacao | null>(null);

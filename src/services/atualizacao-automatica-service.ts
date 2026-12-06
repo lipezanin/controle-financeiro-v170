@@ -132,6 +132,11 @@ export function iniciarAtualizacaoAutomatica(): void {
       if (document.visibilityState === "visible" && vencido(status.ultimaIso)) void ciclo();
     });
     agendarHistoricoNoturno();
+    window.setTimeout(() => {
+      void import("@/services/ticker-catalogo-service")
+        .then((m) => m.alimentarCatalogo())
+        .catch(() => undefined);
+    }, 4_000);
   })();
 }
 

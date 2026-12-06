@@ -175,15 +175,15 @@ export async function lancarVendaMoeda(input: {
       custo,
       input.valorBrl / input.quantidade,
       input.descricao?.trim() || null,
-      input.contaDestinoId ?? null,
       input.contaOrigemId ?? null,
+      input.contaDestinoId ?? null,
       moeda,
       input.quantidade,
       input.valorBrl,
     ],
   );
   const id = num(consultar(db, `SELECT last_insert_rowid() AS id`)[0]?.id);
-  if (contaEhCaixa(db, input.contaOrigemId)) {
+  if (contaEhCaixa(db, input.contaDestinoId)) {
     executar(db, `INSERT INTO caixa_fisico (data, tipo, valor, descricao, cambio_id) VALUES (?, 'Depósito', ?, ?, ?)`, [
       input.data,
       input.valorBrl,

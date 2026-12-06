@@ -64,6 +64,10 @@ function campoRf(t: TituloRf, c: string): unknown {
 
 function Pagina() {
   const { aba, id } = Route.useSearch();
+  return <TelaRendaFixa aba={aba} id={id} />;
+}
+
+export function TelaRendaFixa({ aba, id = 0 }: { aba: AbaRf; id?: number }) {
   const { recorte } = useRecorteMercado();
   const [r, setR] = useState<ResumoRf | null>(null);
   const [erro, setErro] = useState<string | null>(null);

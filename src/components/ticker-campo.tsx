@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { buscarTickers, type HitTicker } from "@/services/ticker-catalogo-service";
+import { buscarTickers, tickerExiste, type HitTicker } from "@/services/ticker-catalogo-service";
 
 const campo =
   "h-9 w-full rounded-md border border-input-border bg-input px-2 text-[12px] text-fg";
@@ -10,17 +10,20 @@ export function TickerCampo({
   onCategoria,
   name,
   required,
+  avisar = true,
 }: {
   value: string;
   onChange: (ticker: string) => void;
   onCategoria?: (categoria: string) => void;
   name?: string;
   required?: boolean;
+  avisar?: boolean;
 }) {
   const [hits, setHits] = useState<HitTicker[]>([]);
   const [aberto, setAberto] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const caixa = useRef<HTMLDivElement>(null);
+  const escolhido = useRef("");
 
   useEffect(() => {
     const q = value.trim();
@@ -56,10 +59,9 @@ export function TickerCampo({
         onBlur={(e) => {
           const digitado = e.target.value.trim().toUpperCase();
           setTimeout(() => setAberto(false), 180);
-          if (digitado.length < 4) return;
+          if (!avisar || digitado.length < 4 || digitado === escolhido.current) return;
           window.setTimeout(() => {
-            void buscarTickers(digitado).then((lista) => {
-              const ok = lista.some((h) => h.symbol.toUpperCase() === digitado);
+            void tickerExiste(digitado).then((ok) => {
               if (!ok) setAviso(digitado);
             });
           }, 220);
@@ -74,8 +76,10 @@ export function TickerCampo({
                 className="block w-full px-2 py-1.5 text-left hover:bg-surface-2"
                 onMouseDown={(e) => {
                   e.preventDefault();
+                  escolhido.current = h.symbol.toUpperCase();
                   onChange(h.symbol);
                   onCategoria?.(h.categoria);
+                  setAviso(null);
                   setAberto(false);
                 }}
               >

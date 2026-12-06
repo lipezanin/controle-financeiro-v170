@@ -75,7 +75,7 @@ function Pagina() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Total rendimentos (ano)" value={formatBRL(r?.rendimentosTotais)} />
         <KpiCard label="Despesas pagas (ano)" value={formatBRL(r?.despesasPagas)} tom="loss" />
-        <KpiCard label="Despesas a pagar" value={formatBRL(r?.despesasAPagar)} tom="warn" />
+        <KpiCard label="Despesas em aberto" value={formatBRL(r?.despesasAPagar)} tom="warn" />
         <KpiCard label="Saldo acumulado (ano)" value={formatBRL(r?.saldoAcumulado)} tom="gain" />
         <KpiCard label="Caixa físico" value={formatBRL(r?.caixaFisico)} tom="accent" />
         <KpiCard
@@ -207,7 +207,7 @@ function Pagina() {
       </div>
 
       <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-        Contas a pagar
+        Despesas
       </p>
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="zebra min-w-[720px] w-full border-collapse text-left text-xs">

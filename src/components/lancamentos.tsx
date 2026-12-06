@@ -66,6 +66,7 @@ export function LancamentosRapidos({
   const [tipoRend, setTipoRend] = useState("");
   const [origemRend, setOrigemRend] = useState("Nacional");
   const [valorRend, setValorRend] = useState("");
+  const [tickerRend, setTickerRend] = useState("");
   const [contaDesp, setContaDesp] = useState(0);
   const [contaRend, setContaRend] = useState(0);
 
@@ -132,7 +133,7 @@ export function LancamentosRapidos({
       const r = await lancarRendimento({
         data: String(fd.get("data")),
         tipo: String(fd.get("tipo")),
-        ticker: String(fd.get("ticker") ?? ""),
+        ticker: tickerRend,
         valor: valorRend,
         origem: String(fd.get("origem") ?? "Nacional"),
         instituicao: String(fd.get("instituicao") ?? ""),
@@ -140,6 +141,7 @@ export function LancamentosRapidos({
       });
       setMsg(r.texto);
       setValorRend("");
+      setTickerRend("");
       form.reset();
       onOk?.({ texto: r.texto, ids: [r.id], tabela: "rendimentos" });
     } catch (err) {
@@ -367,7 +369,7 @@ export function LancamentosRapidos({
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             Ticker (se houver)
-            <input name="ticker" className={campoCls()} />
+            <TickerCampo value={tickerRend} onChange={setTickerRend} />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             Valor (R$)

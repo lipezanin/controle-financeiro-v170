@@ -43,6 +43,11 @@ const META: Record<TabelaEspelho, Meta> = {
   cotacoes_ativos: { onConflict: "user_id,ticker", temId: false, chaveLocal: (r) => String(r.ticker) },
   cotacoes_cambio: { onConflict: "user_id,data,moeda", temId: false, chaveLocal: (r) => `${r.data}|${r.moeda}` },
   snapshots_patrimonio: { onConflict: "user_id,data", temId: false, chaveLocal: (r) => String(r.data) },
+  fundos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
+  fundos_movimentos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
+  fundos_cotas: { onConflict: "user_id,cnpj,data", temId: false, chaveLocal: (r) => `${r.cnpj}|${r.data}` },
+  alocacao_alvo: { onConflict: "user_id,categoria", temId: false, chaveLocal: (r) => String(r.categoria) },
+  alvos_preco: { onConflict: "user_id,ticker", temId: false, chaveLocal: (r) => String(r.ticker) },
 };
 
 const SKIP_COL = new Set(["id"]);

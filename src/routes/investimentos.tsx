@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GraficoPrecoAtivo, GraficoYoc, CardsClasse } from "@/components/graficos-financeiro";
@@ -31,12 +31,22 @@ export const Route = createFileRoute("/investimentos")({
     aba: s.aba === "inativa" ? ("inativa" as const) : s.aba === "historico" ? ("historico" as const) : ("ativa" as const),
     ticker: typeof s.ticker === "string" ? s.ticker : "",
   }),
-  component: Pagina,
+  component: function RotaInvestimentos() {
+    const s = Route.useSearch();
+    return <TelaInvestimentos abaInicial={s.aba} tickerInicial={s.ticker} />;
+  },
 });
 
-function Pagina() {
-  const { aba: abaUrl, ticker: tickerUrl } = Route.useSearch();
-  const navigate = Route.useNavigate();
+export function TelaInvestimentos({
+  abaInicial,
+  tickerInicial = "",
+}: {
+  abaInicial: "ativa" | "inativa" | "historico";
+  tickerInicial?: string;
+}) {
+  const abaUrl = abaInicial;
+  const tickerUrl = tickerInicial;
+  const navigate = useNavigate();
   const { periodo } = usePeriodo();
   const { recorte } = useRecorteMercado();
   const [carteira, setCarteira] = useState<Carteira | null>(null);
@@ -495,7 +505,7 @@ function Pagina() {
                 {sinais.map((s) => (
                   <tr key={s.ticker}>
                     <td className="px-3 py-2">
-                      <button type="button" className="font-medium text-accent" onClick={() => void navigate({ search: { aba: "historico", ticker: s.ticker } })}>
+                      <button type="button" className="font-medium text-accent" onClick={() => void navigate({ to: "/investimentos-historico", search: { ticker: s.ticker } })}>
                         {s.ticker}
                       </button>
                     </td>
@@ -519,7 +529,7 @@ function Pagina() {
           key={g.grupo}
           grupo={g.grupo}
           posicoes={g.posicoes}
-          onTicker={(t) => void navigate({ search: { aba: "historico", ticker: t } })}
+          onTicker={(t) => void navigate({ to: "/investimentos-historico", search: { ticker: t } })}
         />
       ))}
       </>

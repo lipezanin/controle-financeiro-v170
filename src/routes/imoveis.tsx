@@ -22,6 +22,10 @@ export const Route = createFileRoute("/imoveis")({
 
 function Pagina() {
   const { aba } = Route.useSearch();
+  return <TelaImoveis aba={aba} />;
+}
+
+export function TelaImoveis({ aba }: { aba: Aba }) {
   const [linhas, setLinhas] = useState<PainelImovel[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 

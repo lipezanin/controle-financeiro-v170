@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
 import { SelectCadastro } from "@/components/select-cadastro";
@@ -98,13 +98,55 @@ type Aviso = { texto: string; tabela?: "transacoes" | "despesas" | "rendimentos"
 
 export const Route = createFileRoute("/lancamentos")({
   validateSearch: (s: Record<string, unknown>) => ({
-    tipo: (TIPOS.includes(String(s.tipo) as TipoAba) ? s.tipo : "nota") as TipoAba,
+    tipo: (TIPOS.includes(String(s.tipo) as TipoAba) ? s.tipo : null) as TipoAba | null,
   }),
   component: Pagina,
 });
 
+const PORTAS: { tipo: TipoAba | "cambio" | "fundo" | "transferencia" | "imovel" | "custo" | "manutencao"; titulo: string; texto: string; to: string }[] = [
+  { tipo: "nota", titulo: "Nota de corretagem", texto: "Compra e venda em bolsa, nacional ou internacional.", to: "/lancar-nota" },
+  { tipo: "extrato_corretora", titulo: "Provento na corretora", texto: "Dividendo, JCP e rendimento creditado na corretora.", to: "/lancar-provento" },
+  { tipo: "extrato", titulo: "Crédito no banco", texto: "Entrada no extrato bancário.", to: "/lancar-credito" },
+  { tipo: "rend", titulo: "Rendimento", texto: "Aluguel, pró-labore e demais entradas.", to: "/lancar-rendimento" },
+  { tipo: "desp", titulo: "Despesa", texto: "Gasto do fluxo financeiro.", to: "/lancar-despesa" },
+  { tipo: "transferencia", titulo: "Transferência", texto: "Move o valor entre contas, inclusive o caixa físico e outra moeda.", to: "/transferencia" },
+  { tipo: "caixa", titulo: "Caixa físico", texto: "Depósito ou saque em espécie.", to: "/lancar-caixa" },
+  { tipo: "conferencia", titulo: "Conferir o caixa", texto: "Contagem da gaveta.", to: "/lancar-conferencia" },
+  { tipo: "cambio", titulo: "Câmbio", texto: "Compra de moeda que ainda não virou ativo.", to: "/cambio" },
+  { tipo: "fundo", titulo: "Fundo de investimento", texto: "Aplicação, resgate e come-cotas.", to: "/fundos" },
+  { tipo: "rf_int", titulo: "Renda fixa internacional", texto: "Bond ou Treasury.", to: "/lancar-rf-int" },
+  { tipo: "imovel", titulo: "Imóvel — aquisição", texto: "Parcela, compra, doação ou herança.", to: "/imoveis-aquisicao" },
+  { tipo: "custo", titulo: "Imóvel — imposto e corretagem", texto: "ITBI, cartório e corretagem entram no custo.", to: "/imoveis-custo" },
+  { tipo: "manutencao", titulo: "Imóvel — manutenção", texto: "Reforma e manutenção do imóvel.", to: "/imoveis-manutencao" },
+];
+
+function PortaLancamento() {
+  return (
+    <div className="mx-auto max-w-6xl">
+      <SectionTitle
+        kicker="Lançamentos"
+        title="Novo lançamento"
+        description="O valor entra uma vez. A tela escolhida grava na conta, na carteira, no imposto ou no caixa, conforme o tipo. Não lance o mesmo valor em dois lugares."
+      />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {PORTAS.map((p) => (
+          <Link key={p.to} to={p.to as never} className="rounded-[16px] border border-border bg-surface p-4 hover:border-accent">
+            <p className="text-sm font-medium text-fg">{p.titulo}</p>
+            <p className="mt-1 text-xs text-muted">{p.texto}</p>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Pagina() {
   const { tipo } = Route.useSearch();
+  if (!tipo) return <PortaLancamento />;
+  return <TelaLancamento tipo={tipo} />;
+}
+
+export function TelaLancamento({ tipo }: { tipo: TipoAba }) {
   const { periodo } = usePeriodo();
   const [txs, setTxs] = useState<LinhaTransacao[]>([]);
   const [desps, setDesps] = useState<LinhaDespesa[]>([]);

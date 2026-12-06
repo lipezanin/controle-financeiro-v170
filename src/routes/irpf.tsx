@@ -22,6 +22,10 @@ export const Route = createFileRoute("/irpf")({
 
 function Pagina() {
   const { tela } = Route.useSearch();
+  return <TelaIrpf tela={tela} />;
+}
+
+export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
   const { periodo } = usePeriodo();
   const [r, setR] = useState<ResumoIrpf | null>(null);
   const [erro, setErro] = useState<string | null>(null);

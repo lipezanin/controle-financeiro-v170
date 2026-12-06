@@ -59,13 +59,21 @@ const NAV: {
     icon: CirclePlus,
     to: "/lancamentos",
     filhos: [
-      { label: "Investimento", to: "/lancamentos", search: { tipo: "nota" } },
-      { label: "Provento na corretora", to: "/lancamentos", search: { tipo: "extrato_corretora" } },
-      { label: "Crédito no banco", to: "/lancamentos", search: { tipo: "extrato" } },
-      { label: "Caixa físico", to: "/lancamentos", search: { tipo: "caixa" } },
-      { label: "Conferir o caixa", to: "/lancamentos", search: { tipo: "conferencia" } },
-      { label: "Renda fixa internacional", to: "/lancamentos", search: { tipo: "rf_int" } },
+      { label: "Novo lançamento", to: "/lancamentos" },
+      { label: "Nota de corretagem", to: "/lancar-nota" },
+      { label: "Provento na corretora", to: "/lancar-provento" },
+      { label: "Crédito no banco", to: "/lancar-credito" },
+      { label: "Rendimento", to: "/lancar-rendimento" },
+      { label: "Despesa", to: "/lancar-despesa" },
+      { label: "Transferência", to: "/transferencia" },
+      { label: "Caixa físico", to: "/lancar-caixa" },
+      { label: "Conferir o caixa", to: "/lancar-conferencia" },
       { label: "Câmbio", to: "/cambio" },
+      { label: "Fundo de investimento", to: "/fundos" },
+      { label: "Renda fixa internacional", to: "/lancar-rf-int" },
+      { label: "Imóvel — aquisição", to: "/imoveis-aquisicao" },
+      { label: "Imóvel — custo", to: "/imoveis-custo" },
+      { label: "Imóvel — manutenção", to: "/imoveis-manutencao" },
     ],
   },
   {
@@ -81,12 +89,12 @@ const NAV: {
     icon: CandlestickChart,
     to: "/investimentos",
     filhos: [
-      { label: "Carteira ativa", to: "/investimentos", search: { aba: "ativa" } },
-      { label: "Carteira inativa", to: "/investimentos", search: { aba: "inativa" } },
-      { label: "Histórico e Análise de Ativos", to: "/investimentos", search: { aba: "historico" } },
+      { label: "Carteira ativa", to: "/investimentos" },
+      { label: "Carteira inativa", to: "/investimentos-inativa" },
+      { label: "Histórico e Análise de Ativos", to: "/investimentos-historico" },
       { label: "Proventos recebidos", to: "/proventos" },
       { label: "Fundos de investimento", to: "/fundos" },
-      { label: "Transações", to: "/transacoes", search: { livro: "bolsa" } },
+      { label: "Transações", to: "/transacoes" },
     ],
   },
   {
@@ -102,9 +110,9 @@ const NAV: {
     icon: Percent,
     to: "/renda-fixa",
     filhos: [
-      { label: "Painel", to: "/renda-fixa", search: { aba: "painel" } },
-      { label: "Títulos", to: "/renda-fixa", search: { aba: "titulos" } },
-      { label: "Títulos internacionais", to: "/renda-fixa", search: { aba: "internacional" } },
+      { label: "Painel", to: "/renda-fixa" },
+      { label: "Títulos", to: "/renda-fixa-titulos" },
+      { label: "Títulos internacionais", to: "/renda-fixa-internacional" },
     ],
   },
   {
@@ -113,8 +121,11 @@ const NAV: {
     icon: Home,
     to: "/imoveis",
     filhos: [
-      { label: "Painel", to: "/imoveis", search: { aba: "painel" } },
-      { label: "Transações", to: "/transacoes", search: { livro: "imoveis" } },
+      { label: "Painel", to: "/imoveis" },
+      { label: "Aquisição", to: "/imoveis-aquisicao" },
+      { label: "Custos e impostos", to: "/imoveis-custo" },
+      { label: "Manutenção", to: "/imoveis-manutencao" },
+      { label: "Transações", to: "/imoveis-transacoes" },
     ],
   },
   {
@@ -123,9 +134,9 @@ const NAV: {
     icon: Landmark,
     to: "/irpf",
     filhos: [
-      { label: "Motor mensal", to: "/irpf", search: { tela: "motor" } },
-      { label: "Controle fiscal", to: "/irpf", search: { tela: "fiscal" } },
-      { label: "Relatório ano-base", to: "/irpf", search: { tela: "relatorio" } },
+      { label: "Motor mensal", to: "/irpf" },
+      { label: "Controle fiscal", to: "/irpf-fiscal" },
+      { label: "Relatório ano-base", to: "/irpf-relatorio" },
     ],
   },
   {
@@ -142,8 +153,8 @@ const NAV: {
     to: "/financeiro",
     filhos: [
       { label: "Painel", to: "/financeiro" },
-      { label: "Rendimentos", to: "/lancamentos", search: { tipo: "rend" } },
-      { label: "Despesas", to: "/lancamentos", search: { tipo: "desp" } },
+      { label: "Rendimentos", to: "/lancar-rendimento" },
+      { label: "Despesas", to: "/lancar-despesa" },
     ],
   },
   {
@@ -152,8 +163,9 @@ const NAV: {
     icon: Building2,
     to: "/contas",
     filhos: [
-      { label: "Visão geral", to: "/contas", search: { aba: "visao" } },
+      { label: "Visão geral", to: "/contas" },
       { label: "Nova conta", to: "/contas", search: { aba: "nova" } },
+      { label: "Transferência", to: "/transferencia" },
     ],
   },
   {
@@ -192,14 +204,11 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1" aria-label="Módulos">
       {NAV.map((item) => {
         const Icon = item.icon;
-        const tipoLanc = new URLSearchParams(search.replace(/^\?/, "")).get("tipo");
-        const contaNoFinanceiro =
-          pathname.startsWith("/lancamentos") && (tipoLanc === "desp" || tipoLanc === "rend");
         const grupoAtivo =
           item.label === "Financeiro"
-            ? pathname.startsWith("/financeiro") || contaNoFinanceiro
+            ? pathname.startsWith("/financeiro") || pathname === "/lancar-rendimento" || pathname === "/lancar-despesa"
             : item.label === "Lançamentos"
-              ? pathname.startsWith("/lancamentos") && !contaNoFinanceiro
+              ? pathname === "/lancamentos" || pathname.startsWith("/lancar-") || pathname === "/transferencia"
               : item.to
                 ? pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to))
                 : false;
@@ -280,8 +289,8 @@ function FiltroDaTela() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const usa =
     pathname === "/" ||
-    ["/patrimonio", "/investimentos", "/proventos", "/renda-fixa", "/imoveis", "/financeiro", "/irpf", "/caixa"].includes(
-      pathname,
+    ["/patrimonio", "/investimentos", "/proventos", "/renda-fixa", "/imoveis", "/financeiro", "/irpf", "/caixa"].some(
+      (b) => pathname === b || pathname.startsWith(`${b}-`) || pathname.startsWith(`${b}/`),
     );
   if (!usa) return null;
   return <FiltroPeriodo />;

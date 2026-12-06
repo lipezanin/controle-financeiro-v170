@@ -81,3 +81,40 @@ export async function buscarTickers(q: string): Promise<HitTicker[]> {
   }
   return out;
 }
+
+/** Baixa a lista pública (Nasdaq completa + pregão B3) uma vez por dia. */
+export async function alimentarCatalogo(): Promise<number> {
+  const db = await getDb();
+  const marca = consultar(db, `SELECT valor FROM configuracoes WHERE chave = 'catalogo_tickers_em'`)[0];
+  const atual = Number(consultar(db, `SELECT COUNT(*) AS n FROM tickers_catalogo`)[0]?.n ?? 0);
+  const hoje = new Date().toISOString().slice(0, 10);
+  if (atual > 8000 && String(marca?.valor ?? "").slice(0, 10) === hoje) return atual;
+  const r = await fetch("/proxy/catalogo");
+  if (!r.ok) return atual;
+  const j = (await r.json()) as { itens?: HitTicker[] };
+  const itens = j.itens ?? [];
+  if (!itens.length) return atual;
+  const agora = new Date().toISOString();
+  for (const h of itens) {
+    const simbolo = String(h.symbol ?? "").trim().toUpperCase();
+    if (!simbolo) continue;
+    executar(
+      db,
+      `INSERT INTO tickers_catalogo (simbolo, nome, categoria, atualizado_em)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(simbolo) DO UPDATE SET
+         nome = excluded.nome,
+         categoria = excluded.categoria,
+         atualizado_em = excluded.atualizado_em`,
+      [simbolo, h.nome || simbolo, h.categoria || "Ações", agora],
+    );
+  }
+  executar(
+    db,
+    `INSERT INTO configuracoes (chave, valor) VALUES ('catalogo_tickers_em', ?)
+     ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor`,
+    [agora],
+  );
+  await salvarDb();
+  return Number(consultar(db, `SELECT COUNT(*) AS n FROM tickers_catalogo`)[0]?.n ?? itens.length);
+}

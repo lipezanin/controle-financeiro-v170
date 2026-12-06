@@ -373,7 +373,26 @@ function migrarSchema(db: Database): void {
       alvo REAL NOT NULL
     )
   `);
-  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '12')");
+  for (const tabela of ["fundos", "fundos_movimentos", "fundos_cotas", "alocacao_alvo", "alvos_preco"]) {
+    garantirColuna(db, tabela, "updated_at", "TEXT");
+    garantirColuna(db, tabela, "device_id", "TEXT");
+    garantirColuna(db, tabela, "sync_status", "TEXT");
+    garantirColuna(db, tabela, "deleted_at", "TEXT");
+  }
+  const gatilho = (tabela: string, onde: string) => {
+    db.run(`CREATE TRIGGER IF NOT EXISTS ${tabela}_marca_pendente
+      AFTER UPDATE ON ${tabela}
+      WHEN ifnull(NEW.sync_status, '') = ifnull(OLD.sync_status, '')
+      BEGIN
+        UPDATE ${tabela} SET sync_status = 'pending' WHERE ${onde};
+      END`);
+  };
+  gatilho("fundos", "id = NEW.id");
+  gatilho("fundos_movimentos", "id = NEW.id");
+  gatilho("fundos_cotas", "cnpj = NEW.cnpj AND data = NEW.data");
+  gatilho("alocacao_alvo", "categoria = NEW.categoria");
+  gatilho("alvos_preco", "ticker = NEW.ticker");
+  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '13')");
 }
 
 /** Devolve a instância única do SQLite, criando o schema na primeira vez. */

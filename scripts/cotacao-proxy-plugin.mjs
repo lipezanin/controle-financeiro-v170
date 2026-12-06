@@ -1,5 +1,6 @@
 import { lerLatest } from "../server/latest-release.mjs";
 import { cotasCvm } from "../server/cota-fundo.mjs";
+import { montarCatalogo } from "../server/catalogo-tickers.mjs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,20 @@ export function cotacaoProxyPlugin() {
             res.statusCode = 502;
             res.setHeader("content-type", "application/json");
             res.end(JSON.stringify({ error: err instanceof Error ? err.message : "busca" }));
+          }
+          return;
+        }
+        if (pathOnly === "/proxy/catalogo") {
+          try {
+            const itens = await montarCatalogo();
+            res.statusCode = 200;
+            res.setHeader("content-type", "application/json; charset=utf-8");
+            res.setHeader("cache-control", "no-store");
+            res.end(JSON.stringify({ itens }));
+          } catch (err) {
+            res.statusCode = 502;
+            res.setHeader("content-type", "application/json");
+            res.end(JSON.stringify({ error: err instanceof Error ? err.message : "catalogo" }));
           }
           return;
         }

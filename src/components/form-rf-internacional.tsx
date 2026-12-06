@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { TickerCampo } from "@/components/ticker-campo";
 import { SelectCadastro } from "@/components/select-cadastro";
 import { Button } from "@/components/ui/button";
 import { formatNumeroBR, parseNumeroBR } from "@/utils/numeros-br";
@@ -22,6 +23,7 @@ export function FormRfInternacional({ onOk }: { onOk?: () => void }) {
   const [liquidez, setLiquidez] = useState("No Vencimento");
   const [amortizacao, setAmortizacao] = useState("No Vencimento");
   const [taxa, setTaxa] = useState("");
+  const [ticker, setTicker] = useState("");
 
   const fx = parseNumeroBR(usd) > 0 && parseNumeroBR(brl) > 0 ? parseNumeroBR(brl) / parseNumeroBR(usd) : 0;
 
@@ -35,7 +37,7 @@ export function FormRfInternacional({ onOk }: { onOk?: () => void }) {
       await lancarAplicacaoRfIntl({
         data: String(fd.get("data")),
         nome: String(fd.get("nome")),
-        ticker: String(fd.get("ticker")),
+        ticker,
         tipoRf,
         emissor: String(fd.get("emissor")),
         instituicao,
@@ -72,7 +74,7 @@ export function FormRfInternacional({ onOk }: { onOk?: () => void }) {
         </label>
         <label className="text-xs text-muted">
           Ticker
-          <input className={campo} name="ticker" />
+          <TickerCampo value={ticker} onChange={setTicker} />
         </label>
         <label className="text-xs text-muted">
           Tipo

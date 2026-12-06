@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { TickerCampo } from "@/components/ticker-campo";
 import { SelectCadastro } from "@/components/select-cadastro";
 import { Button } from "@/components/ui/button";
 import { lancarTransacao } from "@/services/lancamento-service";
@@ -17,6 +18,7 @@ export function FormTxInternacional({ onOk }: { onOk?: () => void }) {
   const [inst, setInst] = useState("");
   const [tipo, setTipo] = useState("Compra");
   const [categoria, setCategoria] = useState("Stocks");
+  const [ticker, setTicker] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +40,7 @@ export function FormTxInternacional({ onOk }: { onOk?: () => void }) {
         data: String(fd.get("data")),
         tipo,
         categoria,
-        ticker: String(fd.get("ticker")),
+        ticker,
         quantidade: qtd,
         valorBrl: brlN + iofN + sprN,
         valorUsd: usd,
@@ -86,7 +88,7 @@ export function FormTxInternacional({ onOk }: { onOk?: () => void }) {
         </label>
         <label className="text-xs text-muted">
           Ticker
-          <input className={campo} name="ticker" required placeholder="AAPL" />
+          <TickerCampo value={ticker} onChange={setTicker} onCategoria={setCategoria} required />
         </label>
         <label className="text-xs text-muted">
           Quantidade

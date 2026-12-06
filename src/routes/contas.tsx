@@ -55,6 +55,7 @@ function Visao() {
   const [de, setDe] = useState(0);
   const [para, setPara] = useState(0);
   const [valor, setValor] = useState("");
+  const [valorDestino, setValorDestino] = useState("");
   const [dataTr, setDataTr] = useState(new Date().toISOString().slice(0, 10));
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -119,7 +120,13 @@ function Visao() {
         onSubmit={(e) => {
           e.preventDefault();
           setErro(null);
-          void transferirEntreContas({ data: dataTr, origemId: de, destinoId: para, valor: parseNumeroBR(valor) })
+          void transferirEntreContas({
+            data: dataTr,
+            origemId: de,
+            destinoId: para,
+            valor: parseNumeroBR(valor),
+            valorDestino: parseNumeroBR(valorDestino),
+          })
             .then(() => {
               setMsg("Transferência lançada nas duas contas.");
               setValor("");
@@ -128,7 +135,9 @@ function Visao() {
             .catch((err: unknown) => setErro(err instanceof Error ? err.message : "Falha na transferência"));
         }}
       >
-        <p className="sm:col-span-2 lg:col-span-5 text-sm text-muted">Transferir entre contas da mesma moeda, inclusive o caixa físico. Troca de moeda fica em Câmbio.</p>
+        <p className="sm:col-span-2 lg:col-span-5 text-sm text-muted">
+          Transfere entre bancos, corretoras e o caixa físico. Se a moeda mudar, informe também o valor que entra na conta de destino.
+        </p>
         <label className="text-xs text-muted">
           Data
           <input type="date" className={campo + " mt-1"} value={dataTr} onChange={(e) => setDataTr(e.target.value)} />
@@ -152,8 +161,12 @@ function Visao() {
           </select>
         </label>
         <label className="text-xs text-muted">
-          Valor
+          Valor que sai
           <CampoValor value={valor} onChange={setValor} />
+        </label>
+        <label className="text-xs text-muted">
+          Valor que entra
+          <CampoValor value={valorDestino || valor} onChange={setValorDestino} />
         </label>
         <div className="flex items-end">
           <Button type="submit">Transferir</Button>

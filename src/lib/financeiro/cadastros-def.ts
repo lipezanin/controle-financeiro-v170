@@ -22,7 +22,7 @@ export const SESSOES_CADASTRO: SessaoCadastro[] = [
     rotulo: "Tipo de rendimento",
     secao: "Rendimentos",
     descricao: "Classificação fiscal de cada tipo (origem, tributação, IRPFM).",
-    usadoEm: "Extrato bancário, conta a receber, motor IRPF",
+    usadoEm: "Extrato bancário, rendimento, motor IRPF",
     especial: "tipo_rendimento",
   },
   {
@@ -63,7 +63,7 @@ export const SESSOES_CADASTRO: SessaoCadastro[] = [
     rotulo: "Categorias de despesas",
     secao: "Despesas",
     descricao: "Plano de contas de gastos.",
-    usadoEm: "Conta a pagar, módulo Financeiro",
+    usadoEm: "Despesa, módulo Financeiro",
   },
   {
     id: "situacao_pagamento",
@@ -71,7 +71,7 @@ export const SESSOES_CADASTRO: SessaoCadastro[] = [
     rotulo: "Situação de pagamento",
     secao: "Despesas",
     descricao: "Aberto, pago, atrasado.",
-    usadoEm: "Conta a pagar",
+    usadoEm: "Despesa",
   },
   {
     id: "instituicao",
