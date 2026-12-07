@@ -309,9 +309,11 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("vendas")}>Vendas nac.{rotuloOrdem(ordemDarf.chave === "vendas", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5"><button type="button" onClick={() => ordemDarf.toggle("isento")}>Isento ≤20k?{rotuloOrdem(ordemDarf.chave === "isento", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("darf15")}>DARF 15%{rotuloOrdem(ordemDarf.chave === "darf15", ordemDarf.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right">Day trade</th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gcFii")}>GC FIIs{rotuloOrdem(ordemDarf.chave === "gcFii", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("darfFii")}>DARF FII{rotuloOrdem(ordemDarf.chave === "darfFii", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gcInt")}>GC intl{rotuloOrdem(ordemDarf.chave === "gcInt", ordemDarf.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right">GCAP veículo</th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gerado")}>DARF gerado{rotuloOrdem(ordemDarf.chave === "gerado", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("pago")}>Pago{rotuloOrdem(ordemDarf.chave === "pago", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("apagar")}>A pagar{rotuloOrdem(ordemDarf.chave === "apagar", ordemDarf.dir)}</button></th>
@@ -330,9 +332,11 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.vendasNacionais)}</td>
                   <td className="px-2 py-2">{l.isento20k ? "Sim" : "Não"}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfNacional)}</td>
+                  <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfDay)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.gcFii)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfFii)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.gcInternacional)}</td>
+                  <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfVeiculo)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfGerado)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.darfPago)}</td>
                   <td className="px-2 py-2 text-right font-mono tabular">{formatBRL(l.aPagar)}</td>
@@ -356,7 +360,8 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
       <p className="mt-4 text-xs text-subtle">
         Regra IRPFM — até R$ 600 mil → 0%. De R$ 600 mil a R$ 1,2 milhão → 0–10% linear sobre a base
         acumulada. Acima de R$ 1,2 milhão → 10%. Vendas nacionais de RV até R$ 20 mil/mês ficam isentas
-        de DARF 15%. FIIs recolhem 20% sem isenção.
+        de DARF 15%. O prejuízo de uma cesta só abate ganho da mesma cesta e não reduz o IRPFM das outras rendas.
+        Ganho isento pelas vendas de até R$ 20 mil não consome prejuízo. FIIs e day trade recolhem 20%. Veículo é GCAP, à parte.
       </p>
     </div>
   );

@@ -11,7 +11,8 @@
 
 import { consultar, getDb, type LinhaSql } from "@/lib/financeiro/db";
 import { ehImovel, ehSaidaImovel, TIPOS_CUSTO_IMOVEL } from "@/lib/financeiro/imovel";
-import { garantirImportacaoInicial } from "@/utils/import-excel";
+import { fichaPrejuizo } from "@/services/prejuizo-service";
+import { ganhosVeiculoNoAno } from "@/services/veiculo-service";
 
 export const TIPO_CONSULTORIO = "Distribuição de Lucros - Consultório Médico";
 
@@ -178,6 +179,10 @@ export type LinhaDarf = {
   darfFii: number;
   gcInternacional: number;
   darfInternacional: number;
+  gcDay: number;
+  darfDay: number;
+  gcVeiculo: number;
+  darfVeiculo: number;
   darfGerado: number;
   darfPago: number;
   aPagar: number;
@@ -457,9 +462,6 @@ export async function calcularMotorMensal(anoForcado?: number): Promise<ResumoIr
     }
     if (tipo === "Venda") {
       const entra = entraNaBaseIrpfm(classif);
-      if (entra) {
-        gcObrig[dt.mes] += gc;
-      }
       if (Math.abs(gc) > 0.004 || !entra) {
         origens.push({
           mes: dt.mes,
@@ -475,12 +477,47 @@ export async function calcularMotorMensal(anoForcado?: number): Promise<ResumoIr
         });
       }
       if (origem === "Nacional") {
-        if (categoria !== "Fundos Imobiliários") vendasNac[dt.mes] += valor;
-        if (entraNoDarf(classif) && categoria !== "Fundos Imobiliários") gcNac[dt.mes] += gc;
+        const day = /day/i.test(tipo);
+        const veiculo = categoria === "Veículos" || categoria === "Veiculo";
+        if (categoria !== "Fundos Imobiliários" && !day && !veiculo) vendasNac[dt.mes] += valor;
       }
-      if (categoria === "Fundos Imobiliários" && entraNoDarf(classif)) gcFii[dt.mes] += gc;
-      if (origem === "Internacional" && entraNoDarf(classif)) gcIntl[dt.mes] += gc;
     }
+  }
+
+  const ficha = await fichaPrejuizo(ano, cfg.isencaoMensal);
+  const dayMes = Array(13).fill(0);
+  for (const linha of ficha) {
+    if (linha.cesta === "acoes") gcNac[linha.mes] = linha.tributavel;
+    if (linha.cesta === "fii") gcFii[linha.mes] = linha.tributavel;
+    if (linha.cesta === "exterior") gcIntl[linha.mes] = linha.tributavel;
+    if (linha.cesta === "daytrade") dayMes[linha.mes] = linha.tributavel;
+    gcObrig[linha.mes] += linha.irpfm;
+    if (linha.compensado > 0.004) {
+      origens.push({
+        mes: linha.mes,
+        data: `${ano}-${String(linha.mes).padStart(2, "0")}-01`,
+        origem: "Prejuízo compensado",
+        ativo: linha.cesta,
+        detalhe: "Abate só o ganho da mesma cesta. Não reduz outras rendas e não é crédito de imposto.",
+        valor: -linha.compensado,
+      });
+    }
+  }
+  const vendasVeiculo = await ganhosVeiculoNoAno(ano);
+  const veicGanho = Array(13).fill(0);
+  const veicImposto = Array(13).fill(0);
+  for (const v of vendasVeiculo) {
+    veicGanho[v.mes] += v.ganho;
+    veicImposto[v.mes] += v.imposto;
+    gcObrig[v.mes] += v.irpfm;
+    origens.push({
+      mes: v.mes,
+      data: v.data,
+      origem: "Veículo",
+      ativo: v.nome,
+      detalhe: v.isento ? "Isento. Único bem do mês até R$ 35 mil." : "GCAP. Não compensa prejuízo de bolsa.",
+      valor: v.irpfm,
+    });
   }
 
   const motor: LinhaMotor[] = [];
@@ -521,10 +558,12 @@ export async function calcularMotorMensal(anoForcado?: number): Promise<ResumoIr
   const darf: LinhaDarf[] = [];
   for (let mes = 1; mes <= 12; mes++) {
     const isento20k = vendasNac[mes] <= cfg.isencaoMensal + EPS;
-    const darfNacional = isento20k ? 0 : gcNac[mes] * 0.15;
-    const darfFii = gcFii[mes] * 0.2;
-    const darfInternacional = impostoCarneLeao(gcIntl[mes]);
-    const gerado = darfNacional + darfFii + darfInternacional;
+    const darfNacional = isento20k ? 0 : Math.max(0, gcNac[mes]) * 0.15;
+    const darfFii = Math.max(0, gcFii[mes]) * 0.2;
+    const darfInternacional = impostoCarneLeao(Math.max(0, gcIntl[mes]));
+    const darfDay = dayMes[mes] * 0.2;
+    const darfVeiculo = veicImposto[mes];
+    const gerado = darfNacional + darfFii + darfInternacional + darfDay + darfVeiculo;
     const pago = pagoPorMes.get(mes) ?? 0;
     const aPagar = Math.max(0, gerado - pago);
     let status: LinhaDarf["status"] = "Não Aplicável";
@@ -540,6 +579,10 @@ export async function calcularMotorMensal(anoForcado?: number): Promise<ResumoIr
       darfFii,
       gcInternacional: gcIntl[mes],
       darfInternacional,
+      gcDay: dayMes[mes],
+      darfDay,
+      gcVeiculo: veicGanho[mes],
+      darfVeiculo,
       darfGerado: gerado,
       darfPago: pago,
       aPagar,

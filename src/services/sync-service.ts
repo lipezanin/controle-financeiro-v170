@@ -48,6 +48,10 @@ const META: Record<TabelaEspelho, Meta> = {
   fundos_cotas: { onConflict: "user_id,cnpj,data", temId: false, chaveLocal: (r) => `${r.cnpj}|${r.data}` },
   alocacao_alvo: { onConflict: "user_id,categoria", temId: false, chaveLocal: (r) => String(r.categoria) },
   alvos_preco: { onConflict: "user_id,ticker", temId: false, chaveLocal: (r) => String(r.ticker) },
+  irpf_prejuizo_informe: { onConflict: "user_id,ano,cesta", temId: false, chaveLocal: (r) => `${r.ano}|${r.cesta}` },
+  irpf_foto_bem: { onConflict: "user_id,ano,grupo,codigo", temId: false, chaveLocal: (r) => `${r.ano}|${r.grupo}|${r.codigo}` },
+  veiculos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
+  veiculos_lancamentos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
 };
 
 const SKIP_COL = new Set(["id"]);

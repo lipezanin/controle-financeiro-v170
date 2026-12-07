@@ -7,6 +7,7 @@ import {
   CirclePlus,
   ChevronDown,
   Home,
+  Car,
   Landmark,
   LayoutDashboard,
   Menu,
@@ -129,12 +130,25 @@ const NAV: {
     ],
   },
   {
+    label: "Veículos",
+    hint: "Custo para a declaração",
+    icon: Car,
+    to: "/veiculos",
+    filhos: [
+      { label: "Painel", to: "/veiculos" },
+      { label: "Lançamento", to: "/veiculos-lancamento" },
+      { label: "Transações", to: "/veiculos-transacoes" },
+    ],
+  },
+  {
     label: "IRPF / IRPFM",
     hint: "Lei 15.270/2025",
     icon: Landmark,
     to: "/irpf",
     filhos: [
       { label: "Motor mensal", to: "/irpf" },
+      { label: "Prejuízos", to: "/irpf-prejuizos" },
+      { label: "Bens e direitos", to: "/irpf-bens" },
       { label: "Controle fiscal", to: "/irpf-fiscal" },
       { label: "Relatório ano-base", to: "/irpf-relatorio" },
     ],

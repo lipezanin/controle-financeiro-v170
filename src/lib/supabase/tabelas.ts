@@ -23,6 +23,10 @@ export const TABELAS_ESPELHO = [
   "fundos_cotas",
   "alocacao_alvo",
   "alvos_preco",
+  "irpf_prejuizo_informe",
+  "irpf_foto_bem",
+  "veiculos",
+  "veiculos_lancamentos",
 ] as const;
 
 export type TabelaEspelho = (typeof TABELAS_ESPELHO)[number];

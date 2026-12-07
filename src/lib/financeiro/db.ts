@@ -392,7 +392,68 @@ function migrarSchema(db: Database): void {
   gatilho("fundos_cotas", "cnpj = NEW.cnpj AND data = NEW.data");
   gatilho("alocacao_alvo", "categoria = NEW.categoria");
   gatilho("alvos_preco", "ticker = NEW.ticker");
-  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '13')");
+  db.run(`
+    CREATE TABLE IF NOT EXISTS irpf_prejuizo_informe (
+      ano INTEGER NOT NULL,
+      cesta TEXT NOT NULL,
+      valor REAL NOT NULL,
+      updated_at TEXT,
+      device_id TEXT,
+      sync_status TEXT,
+      deleted_at TEXT,
+      PRIMARY KEY (ano, cesta)
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS irpf_foto_bem (
+      ano INTEGER NOT NULL,
+      grupo TEXT NOT NULL,
+      codigo TEXT NOT NULL,
+      discriminacao TEXT,
+      quantidade REAL,
+      custo_anterior REAL,
+      custo_atual REAL,
+      updated_at TEXT,
+      device_id TEXT,
+      sync_status TEXT,
+      deleted_at TEXT,
+      PRIMARY KEY (ano, grupo, codigo)
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS veiculos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nome TEXT NOT NULL,
+      descricao TEXT,
+      data_aquisicao TEXT,
+      status TEXT,
+      divida REAL,
+      updated_at TEXT,
+      device_id TEXT,
+      sync_status TEXT,
+      deleted_at TEXT
+    )
+  `);
+  db.run(`
+    CREATE TABLE IF NOT EXISTS veiculos_lancamentos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      veiculo_id INTEGER NOT NULL,
+      data TEXT,
+      tipo TEXT,
+      valor REAL,
+      ganho REAL,
+      isento INTEGER,
+      classif_irpfm TEXT,
+      descricao TEXT,
+      updated_at TEXT,
+      device_id TEXT,
+      sync_status TEXT,
+      deleted_at TEXT
+    )
+  `);
+  gatilho("veiculos", "id = NEW.id");
+  gatilho("veiculos_lancamentos", "id = NEW.id");
+  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '14')");
 }
 
 /** Devolve a instância única do SQLite, criando o schema na primeira vez. */

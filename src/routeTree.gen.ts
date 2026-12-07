@@ -25,7 +25,9 @@ import { Route as InvestimentosRouteImport } from './routes/investimentos'
 import { Route as InvestimentosHistoricoRouteImport } from './routes/investimentos-historico'
 import { Route as InvestimentosInativaRouteImport } from './routes/investimentos-inativa'
 import { Route as IrpfRouteImport } from './routes/irpf'
+import { Route as IrpfBensRouteImport } from './routes/irpf-bens'
 import { Route as IrpfFiscalRouteImport } from './routes/irpf-fiscal'
+import { Route as IrpfPrejuizosRouteImport } from './routes/irpf-prejuizos'
 import { Route as IrpfRelatorioRouteImport } from './routes/irpf-relatorio'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as LancarCaixaRouteImport } from './routes/lancar-caixa'
@@ -45,6 +47,9 @@ import { Route as RendaFixaInternacionalRouteImport } from './routes/renda-fixa-
 import { Route as RendaFixaTitulosRouteImport } from './routes/renda-fixa-titulos'
 import { Route as TransacoesRouteImport } from './routes/transacoes'
 import { Route as TransferenciaRouteImport } from './routes/transferencia'
+import { Route as VeiculosRouteImport } from './routes/veiculos'
+import { Route as VeiculosLancamentoRouteImport } from './routes/veiculos-lancamento'
+import { Route as VeiculosTransacoesRouteImport } from './routes/veiculos-transacoes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -126,9 +131,19 @@ const IrpfRoute = IrpfRouteImport.update({
   path: '/irpf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IrpfBensRoute = IrpfBensRouteImport.update({
+  id: '/irpf-bens',
+  path: '/irpf-bens',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IrpfFiscalRoute = IrpfFiscalRouteImport.update({
   id: '/irpf-fiscal',
   path: '/irpf-fiscal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IrpfPrejuizosRoute = IrpfPrejuizosRouteImport.update({
+  id: '/irpf-prejuizos',
+  path: '/irpf-prejuizos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IrpfRelatorioRoute = IrpfRelatorioRouteImport.update({
@@ -226,6 +241,21 @@ const TransferenciaRoute = TransferenciaRouteImport.update({
   path: '/transferencia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VeiculosRoute = VeiculosRouteImport.update({
+  id: '/veiculos',
+  path: '/veiculos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VeiculosLancamentoRoute = VeiculosLancamentoRouteImport.update({
+  id: '/veiculos-lancamento',
+  path: '/veiculos-lancamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VeiculosTransacoesRoute = VeiculosTransacoesRouteImport.update({
+  id: '/veiculos-transacoes',
+  path: '/veiculos-transacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -244,7 +274,9 @@ export interface FileRoutesByFullPath {
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-prejuizos': typeof IrpfPrejuizosRoute
   '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
   '/lancar-caixa': typeof LancarCaixaRoute
@@ -264,6 +296,9 @@ export interface FileRoutesByFullPath {
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
   '/transferencia': typeof TransferenciaRoute
+  '/veiculos': typeof VeiculosRoute
+  '/veiculos-lancamento': typeof VeiculosLancamentoRoute
+  '/veiculos-transacoes': typeof VeiculosTransacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -282,7 +317,9 @@ export interface FileRoutesByTo {
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-prejuizos': typeof IrpfPrejuizosRoute
   '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
   '/lancar-caixa': typeof LancarCaixaRoute
@@ -302,6 +339,9 @@ export interface FileRoutesByTo {
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
   '/transferencia': typeof TransferenciaRoute
+  '/veiculos': typeof VeiculosRoute
+  '/veiculos-lancamento': typeof VeiculosLancamentoRoute
+  '/veiculos-transacoes': typeof VeiculosTransacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -321,7 +361,9 @@ export interface FileRoutesById {
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
   '/irpf': typeof IrpfRoute
+  '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
+  '/irpf-prejuizos': typeof IrpfPrejuizosRoute
   '/irpf-relatorio': typeof IrpfRelatorioRoute
   '/lancamentos': typeof LancamentosRoute
   '/lancar-caixa': typeof LancarCaixaRoute
@@ -341,6 +383,9 @@ export interface FileRoutesById {
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
   '/transacoes': typeof TransacoesRoute
   '/transferencia': typeof TransferenciaRoute
+  '/veiculos': typeof VeiculosRoute
+  '/veiculos-lancamento': typeof VeiculosLancamentoRoute
+  '/veiculos-transacoes': typeof VeiculosTransacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -361,7 +406,9 @@ export interface FileRouteTypes {
     | '/investimentos-historico'
     | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-bens'
     | '/irpf-fiscal'
+    | '/irpf-prejuizos'
     | '/irpf-relatorio'
     | '/lancamentos'
     | '/lancar-caixa'
@@ -381,6 +428,9 @@ export interface FileRouteTypes {
     | '/renda-fixa-titulos'
     | '/transacoes'
     | '/transferencia'
+    | '/veiculos'
+    | '/veiculos-lancamento'
+    | '/veiculos-transacoes'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -399,7 +449,9 @@ export interface FileRouteTypes {
     | '/investimentos-historico'
     | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-bens'
     | '/irpf-fiscal'
+    | '/irpf-prejuizos'
     | '/irpf-relatorio'
     | '/lancamentos'
     | '/lancar-caixa'
@@ -419,6 +471,9 @@ export interface FileRouteTypes {
     | '/renda-fixa-titulos'
     | '/transacoes'
     | '/transferencia'
+    | '/veiculos'
+    | '/veiculos-lancamento'
+    | '/veiculos-transacoes'
   id:
     | '__root__'
     | '/'
@@ -437,7 +492,9 @@ export interface FileRouteTypes {
     | '/investimentos-historico'
     | '/investimentos-inativa'
     | '/irpf'
+    | '/irpf-bens'
     | '/irpf-fiscal'
+    | '/irpf-prejuizos'
     | '/irpf-relatorio'
     | '/lancamentos'
     | '/lancar-caixa'
@@ -457,6 +514,9 @@ export interface FileRouteTypes {
     | '/renda-fixa-titulos'
     | '/transacoes'
     | '/transferencia'
+    | '/veiculos'
+    | '/veiculos-lancamento'
+    | '/veiculos-transacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -476,7 +536,9 @@ export interface RootRouteChildren {
   InvestimentosHistoricoRoute: typeof InvestimentosHistoricoRoute
   InvestimentosInativaRoute: typeof InvestimentosInativaRoute
   IrpfRoute: typeof IrpfRoute
+  IrpfBensRoute: typeof IrpfBensRoute
   IrpfFiscalRoute: typeof IrpfFiscalRoute
+  IrpfPrejuizosRoute: typeof IrpfPrejuizosRoute
   IrpfRelatorioRoute: typeof IrpfRelatorioRoute
   LancamentosRoute: typeof LancamentosRoute
   LancarCaixaRoute: typeof LancarCaixaRoute
@@ -496,6 +558,9 @@ export interface RootRouteChildren {
   RendaFixaTitulosRoute: typeof RendaFixaTitulosRoute
   TransacoesRoute: typeof TransacoesRoute
   TransferenciaRoute: typeof TransferenciaRoute
+  VeiculosRoute: typeof VeiculosRoute
+  VeiculosLancamentoRoute: typeof VeiculosLancamentoRoute
+  VeiculosTransacoesRoute: typeof VeiculosTransacoesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -612,11 +677,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IrpfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/irpf-bens': {
+      id: '/irpf-bens'
+      path: '/irpf-bens'
+      fullPath: '/irpf-bens'
+      preLoaderRoute: typeof IrpfBensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/irpf-fiscal': {
       id: '/irpf-fiscal'
       path: '/irpf-fiscal'
       fullPath: '/irpf-fiscal'
       preLoaderRoute: typeof IrpfFiscalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/irpf-prejuizos': {
+      id: '/irpf-prejuizos'
+      path: '/irpf-prejuizos'
+      fullPath: '/irpf-prejuizos'
+      preLoaderRoute: typeof IrpfPrejuizosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/irpf-relatorio': {
@@ -752,6 +831,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransferenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/veiculos': {
+      id: '/veiculos'
+      path: '/veiculos'
+      fullPath: '/veiculos'
+      preLoaderRoute: typeof VeiculosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/veiculos-lancamento': {
+      id: '/veiculos-lancamento'
+      path: '/veiculos-lancamento'
+      fullPath: '/veiculos-lancamento'
+      preLoaderRoute: typeof VeiculosLancamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/veiculos-transacoes': {
+      id: '/veiculos-transacoes'
+      path: '/veiculos-transacoes'
+      fullPath: '/veiculos-transacoes'
+      preLoaderRoute: typeof VeiculosTransacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -772,7 +872,9 @@ const rootRouteChildren: RootRouteChildren = {
   InvestimentosHistoricoRoute: InvestimentosHistoricoRoute,
   InvestimentosInativaRoute: InvestimentosInativaRoute,
   IrpfRoute: IrpfRoute,
+  IrpfBensRoute: IrpfBensRoute,
   IrpfFiscalRoute: IrpfFiscalRoute,
+  IrpfPrejuizosRoute: IrpfPrejuizosRoute,
   IrpfRelatorioRoute: IrpfRelatorioRoute,
   LancamentosRoute: LancamentosRoute,
   LancarCaixaRoute: LancarCaixaRoute,
@@ -792,6 +894,9 @@ const rootRouteChildren: RootRouteChildren = {
   RendaFixaTitulosRoute: RendaFixaTitulosRoute,
   TransacoesRoute: TransacoesRoute,
   TransferenciaRoute: TransferenciaRoute,
+  VeiculosRoute: VeiculosRoute,
+  VeiculosLancamentoRoute: VeiculosLancamentoRoute,
+  VeiculosTransacoesRoute: VeiculosTransacoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
