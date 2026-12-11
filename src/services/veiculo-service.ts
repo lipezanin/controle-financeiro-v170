@@ -1,5 +1,5 @@
-import { consultar, executar, getDb, salvarDb, type LinhaSql } from "@/lib/financeiro/db";
-import { aliquotaGcap, ISENCAO_UNICO_BEM, TIPOS_CUSTO_VEICULO } from "@/lib/financeiro/veiculo";
+import { apagarComTombstone, consultar, executar, getDb, salvarDb, type LinhaSql } from "@/lib/financeiro/db";
+import { ISENCAO_UNICO_BEM, TIPOS_CUSTO_VEICULO } from "@/lib/financeiro/veiculo";
 
 export type Veiculo = {
   id: number;
@@ -40,15 +40,6 @@ function campo(row: LinhaSql, nome: string): unknown {
     if (k.toLowerCase() === alvo) return v;
   }
   return null;
-}
-
-function entraIrpfm(classif: string): boolean {
-  const n = classif
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  return n === "obrigatorio" || n === "neutro";
 }
 
 function vivo(row: LinhaSql): boolean {
@@ -166,24 +157,36 @@ export async function atualizarDividaVeiculo(id: number, divida: number): Promis
   await salvarDb();
 }
 
-export type GanhoVeiculoMes = { mes: number; ganho: number; imposto: number; irpfm: number; nome: string; data: string; isento: boolean };
+export type GanhoVeiculoMes = {
+  mes: number;
+  ganho: number;
+  valor: number;
+  imposto: number;
+  irpfm: number;
+  nome: string;
+  data: string;
+  isento: boolean;
+};
 
 export async function ganhosVeiculoNoAno(ano: number): Promise<GanhoVeiculoMes[]> {
   const lista = await listarLancamentosVeiculo();
   return lista
     .filter((l) => l.tipo === "Venda" && l.data.startsWith(String(ano)))
-    .map((l) => {
-      const ganho = Math.max(0, l.ganho);
-      const isento = l.isento || ganho <= 0;
-      const entra = !isento && entraIrpfm(l.classif);
-      return {
-        mes: Number(l.data.slice(5, 7)),
-        ganho: isento ? 0 : ganho,
-        imposto: isento ? 0 : aliquotaGcap(ganho),
-        irpfm: entra ? ganho : 0,
-        nome: l.nome,
-        data: l.data,
-        isento,
-      };
-    });
+    .map((l) => ({
+      mes: Number(l.data.slice(5, 7)),
+      ganho: Math.max(0, l.ganho),
+      valor: Math.max(0, l.valor),
+      imposto: 0,
+      irpfm: 0,
+      nome: l.nome,
+      data: l.data,
+      isento: false,
+    }));
+}
+
+export async function excluirLancamentosVeiculo(ids: number[]): Promise<void> {
+  if (!ids.length) return;
+  const db = await getDb();
+  apagarComTombstone(db, "veiculos_lancamentos", ids);
+  await salvarDb();
 }

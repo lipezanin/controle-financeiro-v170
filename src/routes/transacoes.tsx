@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { formatBRL, formatData } from "@/lib/financeiro/format";
@@ -33,6 +34,7 @@ export function TelaTransacoes({ livro }: { livro: "bolsa" | "imoveis" }) {
   const [qtd, setQtd] = useState("");
   const [valor, setValor] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  const [marcados, setMarcados] = useState<number[]>([]);
 
   const carregar = useCallback(async () => {
     setLinhas(await listarTransacoes(5000));
@@ -107,10 +109,32 @@ export function TelaTransacoes({ livro }: { livro: "bolsa" | "imoveis" }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
+      <BarraExclusao
+        selecionados={marcados.length}
+        onExcluirSelecionados={async () => {
+          if (!marcados.length || !window.confirm(`Excluir ${marcados.length} registro(s)?`)) return;
+          await excluirTransacoes(marcados);
+          setMarcados([]);
+          await carregar();
+        }}
+        onExcluirTodos={async () => {
+          const ids = linhas
+            .filter((l) => {
+              const imovel = operacaoDeImovel(l.categoria, l.tipo);
+              return livro === "imoveis" ? imovel : !imovel;
+            })
+            .map((l) => l.id);
+          if (!ids.length) return;
+          await excluirTransacoes(ids);
+          setMarcados([]);
+          await carregar();
+        }}
+      />
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="min-w-[760px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] uppercase tracking-[0.12em] text-muted">
+              <th className="px-3 py-2" />
               <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("data")}>Data{rotuloOrdem(ordem.chave === "data", ordem.dir)}</button></th>
               <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("tipo")}>Tipo{rotuloOrdem(ordem.chave === "tipo", ordem.dir)}</button></th>
               <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("categoria")}>Categoria{rotuloOrdem(ordem.chave === "categoria", ordem.dir)}</button></th>
@@ -124,6 +148,13 @@ export function TelaTransacoes({ livro }: { livro: "bolsa" | "imoveis" }) {
           <tbody>
             {visiveis.map((l) => (
               <tr key={l.id} className="border-t border-border/70">
+                <td className="px-3 py-2">
+                  <input
+                    type="checkbox"
+                    checked={marcados.includes(l.id)}
+                    onChange={() => setMarcados((atual) => (atual.includes(l.id) ? atual.filter((id) => id !== l.id) : [...atual, l.id]))}
+                  />
+                </td>
                 <td className="px-3 py-2">{formatData(l.data)}</td>
                 <td className="px-3 py-2">{l.tipo}</td>
                 <td className="px-3 py-2">{l.categoria}</td>

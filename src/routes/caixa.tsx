@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 import { usePeriodo } from "@/hooks/periodo-context";
 import { useMercadoAtualizado } from "@/hooks/use-mercado-atualizado";
 import { anoDoPeriodo } from "@/lib/financeiro/periodo";
-import { atualizarMovimento, excluirMovimentos, resumirCaixa, type MovimentoCaixa, type ResumoCaixa } from "@/services/caixa-service";
+import { atualizarMovimento, excluirMovimentos, excluirTodosMovimentos, resumirCaixa, type MovimentoCaixa, type ResumoCaixa } from "@/services/caixa-service";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { ConferenciaCaixaPainel } from "@/components/conferencia-caixa";
 import { parseNumeroBR, formatNumeroBR } from "@/utils/numeros-br";
 
@@ -25,6 +26,7 @@ function Pagina() {
   const [erro, setErro] = useState<string | null>(null);
   const [edit, setEdit] = useState<MovimentoCaixa | null>(null);
   const [editValor, setEditValor] = useState("");
+  const [marcados, setMarcados] = useState<number[]>([]);
 
   const carregar = useCallback(async () => {
     try {
@@ -172,10 +174,25 @@ function Pagina() {
       <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
         Livro de movimentações
       </p>
+      <BarraExclusao
+        selecionados={marcados.length}
+        onExcluirSelecionados={async () => {
+          if (!marcados.length || !window.confirm(`Excluir ${marcados.length} lançamento(s)?`)) return;
+          await excluirMovimentos(marcados);
+          setMarcados([]);
+          await carregar();
+        }}
+        onExcluirTodos={async () => {
+          await excluirTodosMovimentos();
+          setMarcados([]);
+          await carregar();
+        }}
+      />
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="zebra min-w-[640px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+              <th className="px-3 py-2.5" />
               <th className="px-3 py-2.5"><button type="button" onClick={() => ordem.toggle("data")}>Data{rotuloOrdem(ordem.chave === "data", ordem.dir)}</button></th>
               <th className="px-3 py-2.5"><button type="button" onClick={() => ordem.toggle("tipo")}>Tipo{rotuloOrdem(ordem.chave === "tipo", ordem.dir)}</button></th>
               <th className="px-3 py-2.5"><button type="button" onClick={() => ordem.toggle("descricao")}>Descrição{rotuloOrdem(ordem.chave === "descricao", ordem.dir)}</button></th>
@@ -186,6 +203,13 @@ function Pagina() {
           <tbody>
             {livro.map((m) => (
               <tr key={m.id}>
+                <td className="px-3 py-2">
+                  <input
+                    type="checkbox"
+                    checked={marcados.includes(m.id)}
+                    onChange={() => setMarcados((atual) => (atual.includes(m.id) ? atual.filter((id) => id !== m.id) : [...atual, m.id]))}
+                  />
+                </td>
                 <td className="px-3 py-2 font-mono tabular">{formatData(m.data)}</td>
                 <td className={cn("px-3 py-2", m.tipo === "Saque" ? "text-loss" : "text-gain")}>{m.tipo}</td>
                 <td className="px-3 py-2 text-muted">{m.descricao ?? "—"}</td>

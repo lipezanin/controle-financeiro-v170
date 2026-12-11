@@ -1,5 +1,5 @@
 import { consultar, getDb } from "@/lib/financeiro/db";
-import { CATEGORIA_IMOVEL, ehSaidaImovel, TIPOS_CUSTO_SEM_CAIXA } from "@/lib/financeiro/imovel";
+import { CATEGORIA_IMOVEL, ehSaidaImovel, entraNoCustoImovel, TIPOS_CUSTO_SEM_CAIXA } from "@/lib/financeiro/imovel";
 
 export type PainelImovel = {
   ticker: string;
@@ -65,7 +65,7 @@ export async function listarPainelImoveis(): Promise<PainelImovel[]> {
       continue;
     }
     item.quantidade = 1;
-    item.custo += valor;
+    if (entraNoCustoImovel(tipo)) item.custo += valor;
     if (tipo === "Parcela Imóvel" || tipo === "Compra") item.parcela += valor;
     else if (tipo === "Correção e juros") item.correcao += valor;
     else if (tipo === "ITBI / Cartório" || tipo === "Imposto Imóvel") item.impostos += valor;

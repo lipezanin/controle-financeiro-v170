@@ -19,7 +19,11 @@ export function LoginSupabase() {
   async function depoisDoLogin() {
     setSessaoEmail(lerSessaoSupabase()?.email ?? email);
     setSenha("");
-    await sincronizarAgora();
+    try {
+      await sincronizarAgora();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Entrou, mas a sincronização falhou.");
+    }
   }
 
   async function entrar() {

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { KpiCard } from "@/components/kpi-card";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,7 @@ export function TelaRendaFixa({ aba, id = 0 }: { aba: AbaRf; id?: number }) {
   const [resgBruto, setResgBruto] = useState("");
   const [edit, setEdit] = useState<TituloRf | null>(null);
   const [editValor, setEditValor] = useState("");
+  const [marcados, setMarcados] = useState<number[]>([]);
 
   const carregar = useCallback(async () => {
     try {
@@ -162,10 +164,25 @@ export function TelaRendaFixa({ aba, id = 0 }: { aba: AbaRf; id?: number }) {
       <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
         Carteira de renda fixa
       </p>
+      <BarraExclusao
+        selecionados={marcados.length}
+        onExcluirSelecionados={async () => {
+          if (!marcados.length || !window.confirm(`Excluir ${marcados.length} título(s)?`)) return;
+          for (const id of marcados) await excluirTituloRf(id);
+          setMarcados([]);
+          await carregar();
+        }}
+        onExcluirTodos={async () => {
+          for (const t of titulos) await excluirTituloRf(t.id);
+          setMarcados([]);
+          await carregar();
+        }}
+      />
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="zebra min-w-[1680px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+              <th className="px-2 py-2.5" />
               <ThSort label="Ticker / nome" campo="ticker" atual={campo} dir={dir} onClick={clicar} className="sticky left-0 bg-surface-2" />
               <ThSort label="Aplicado" campo="aplicado" atual={campo} dir={dir} onClick={clicar} align="right" />
               <ThSort label="Mercado" campo="mercado" atual={campo} dir={dir} onClick={clicar} align="right" />
@@ -191,6 +208,13 @@ export function TelaRendaFixa({ aba, id = 0 }: { aba: AbaRf; id?: number }) {
           <tbody>
             {titulos.map((t) => (
               <tr key={t.id}>
+                <td className="px-2 py-2">
+                  <input
+                    type="checkbox"
+                    checked={marcados.includes(t.id)}
+                    onChange={() => setMarcados((atual) => (atual.includes(t.id) ? atual.filter((id) => id !== t.id) : [...atual, t.id]))}
+                  />
+                </td>
                 <td className="sticky left-0 bg-surface px-3 py-2 font-medium">
                   <Link to="/renda-fixa" search={{ aba: "titulo", id: t.id }} className="text-accent">
                     {t.ticker ?? t.nome ?? "—"}

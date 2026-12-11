@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { KpiCard } from "@/components/kpi-card";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ function Pagina() {
   const [contaUsd, setContaUsd] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [marcados, setMarcados] = useState<number[]>([]);
   const ordem = useOrdenacao<"data" | "tipo" | "qtd" | "custo" | "cotacao">("data");
 
   const carregar = useCallback(async () => {
@@ -202,10 +204,25 @@ function Pagina() {
       {erro ? <p className="mb-3 text-sm text-loss">{erro}</p> : null}
       {msg ? <p className="mb-3 text-sm text-muted">{msg}</p> : null}
 
+      <BarraExclusao
+        selecionados={marcados.length}
+        onExcluirSelecionados={async () => {
+          if (!marcados.length || !window.confirm(`Excluir ${marcados.length} movimento(s)?`)) return;
+          for (const id of marcados) await excluirMovimentoCambio(id);
+          setMarcados([]);
+          await carregar();
+        }}
+        onExcluirTodos={async () => {
+          for (const m of lista) await excluirMovimentoCambio(m.id);
+          setMarcados([]);
+          await carregar();
+        }}
+      />
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="min-w-full text-left text-[12px]">
           <thead className="bg-bg text-muted">
             <tr>
+              <th className="px-2 py-2" />
               {(
                 [
                   ["data", "Data"],
@@ -229,6 +246,13 @@ function Pagina() {
           <tbody>
             {linhas.map((m) => (
               <tr key={m.id} className="border-t border-border/60">
+                <td className="px-2 py-2">
+                  <input
+                    type="checkbox"
+                    checked={marcados.includes(m.id)}
+                    onChange={() => setMarcados((atual) => (atual.includes(m.id) ? atual.filter((id) => id !== m.id) : [...atual, m.id]))}
+                  />
+                </td>
                 <td className="px-2 py-2">{m.data.split("-").reverse().join("/")}</td>
                 <td className="px-2 py-2">{m.tipo}</td>
                 <td className="px-2 py-2 font-mono tabular">{formatNumeroBR(m.quantidade, 2)}</td>

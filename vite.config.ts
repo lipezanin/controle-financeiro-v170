@@ -152,6 +152,14 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    proxy: {
+      "/espelho-supabase": {
+        target: "https://hikgutvdbtckxggblpab.supabase.co",
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/espelho-supabase/, ""),
+      },
+    },
   },
   preview: {
     host: "127.0.0.1",

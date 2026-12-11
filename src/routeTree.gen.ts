@@ -24,6 +24,7 @@ import { Route as ImoveisTransacoesRouteImport } from './routes/imoveis-transaco
 import { Route as InvestimentosRouteImport } from './routes/investimentos'
 import { Route as InvestimentosHistoricoRouteImport } from './routes/investimentos-historico'
 import { Route as InvestimentosInativaRouteImport } from './routes/investimentos-inativa'
+import { Route as InvestimentosRadarRouteImport } from './routes/investimentos-radar'
 import { Route as IrpfRouteImport } from './routes/irpf'
 import { Route as IrpfBensRouteImport } from './routes/irpf-bens'
 import { Route as IrpfFiscalRouteImport } from './routes/irpf-fiscal'
@@ -124,6 +125,11 @@ const InvestimentosHistoricoRoute = InvestimentosHistoricoRouteImport.update({
 const InvestimentosInativaRoute = InvestimentosInativaRouteImport.update({
   id: '/investimentos-inativa',
   path: '/investimentos-inativa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvestimentosRadarRoute = InvestimentosRadarRouteImport.update({
+  id: '/investimentos-radar',
+  path: '/investimentos-radar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IrpfRoute = IrpfRouteImport.update({
@@ -273,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/investimentos': typeof InvestimentosRoute
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
+  '/investimentos-radar': typeof InvestimentosRadarRoute
   '/irpf': typeof IrpfRoute
   '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/investimentos': typeof InvestimentosRoute
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
+  '/investimentos-radar': typeof InvestimentosRadarRoute
   '/irpf': typeof IrpfRoute
   '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/investimentos': typeof InvestimentosRoute
   '/investimentos-historico': typeof InvestimentosHistoricoRoute
   '/investimentos-inativa': typeof InvestimentosInativaRoute
+  '/investimentos-radar': typeof InvestimentosRadarRoute
   '/irpf': typeof IrpfRoute
   '/irpf-bens': typeof IrpfBensRoute
   '/irpf-fiscal': typeof IrpfFiscalRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/investimentos'
     | '/investimentos-historico'
     | '/investimentos-inativa'
+    | '/investimentos-radar'
     | '/irpf'
     | '/irpf-bens'
     | '/irpf-fiscal'
@@ -448,6 +458,7 @@ export interface FileRouteTypes {
     | '/investimentos'
     | '/investimentos-historico'
     | '/investimentos-inativa'
+    | '/investimentos-radar'
     | '/irpf'
     | '/irpf-bens'
     | '/irpf-fiscal'
@@ -491,6 +502,7 @@ export interface FileRouteTypes {
     | '/investimentos'
     | '/investimentos-historico'
     | '/investimentos-inativa'
+    | '/investimentos-radar'
     | '/irpf'
     | '/irpf-bens'
     | '/irpf-fiscal'
@@ -535,6 +547,7 @@ export interface RootRouteChildren {
   InvestimentosRoute: typeof InvestimentosRoute
   InvestimentosHistoricoRoute: typeof InvestimentosHistoricoRoute
   InvestimentosInativaRoute: typeof InvestimentosInativaRoute
+  InvestimentosRadarRoute: typeof InvestimentosRadarRoute
   IrpfRoute: typeof IrpfRoute
   IrpfBensRoute: typeof IrpfBensRoute
   IrpfFiscalRoute: typeof IrpfFiscalRoute
@@ -668,6 +681,13 @@ declare module '@tanstack/react-router' {
       path: '/investimentos-inativa'
       fullPath: '/investimentos-inativa'
       preLoaderRoute: typeof InvestimentosInativaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/investimentos-radar': {
+      id: '/investimentos-radar'
+      path: '/investimentos-radar'
+      fullPath: '/investimentos-radar'
+      preLoaderRoute: typeof InvestimentosRadarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/irpf': {
@@ -871,6 +891,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvestimentosRoute: InvestimentosRoute,
   InvestimentosHistoricoRoute: InvestimentosHistoricoRoute,
   InvestimentosInativaRoute: InvestimentosInativaRoute,
+  InvestimentosRadarRoute: InvestimentosRadarRoute,
   IrpfRoute: IrpfRoute,
   IrpfBensRoute: IrpfBensRoute,
   IrpfFiscalRoute: IrpfFiscalRoute,

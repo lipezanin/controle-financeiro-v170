@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { GraficoPrecoAtivo } from "@/components/graficos-financeiro";
 import { SectionTitle } from "@/components/section-title";
 import { SelectConta } from "@/components/select-conta";
@@ -38,6 +39,7 @@ function Pagina() {
   const [editCota, setEditCota] = useState("");
   const [editIr, setEditIr] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [marcados, setMarcados] = useState<number[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 
   const [nome, setNome] = useState("");
@@ -320,10 +322,25 @@ function Pagina() {
       {movs.length ? (
         <>
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">Movimentos do fundo selecionado</p>
+          <BarraExclusao
+            selecionados={marcados.length}
+            onExcluirSelecionados={async () => {
+              if (!marcados.length || !window.confirm(`Excluir ${marcados.length} movimento(s)?`)) return;
+              for (const id of marcados) await excluirMovimentoFundo(id);
+              setMarcados([]);
+              await carregar();
+            }}
+            onExcluirTodos={async () => {
+              for (const m of movs) await excluirMovimentoFundo(m.id);
+              setMarcados([]);
+              await carregar();
+            }}
+          />
           <div className="overflow-x-auto rounded-[16px] border border-border">
             <table className="zebra min-w-[640px] w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+                  <th className="px-3 py-2" />
                   <th className="px-3 py-2">Data</th>
                   <th className="px-3 py-2">Tipo</th>
                   <th className="px-3 py-2 text-right">Cotas</th>
@@ -337,6 +354,13 @@ function Pagina() {
               <tbody>
                 {movs.map((m) => (
                   <tr key={m.id}>
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        checked={marcados.includes(m.id)}
+                        onChange={() => setMarcados((atual) => (atual.includes(m.id) ? atual.filter((id) => id !== m.id) : [...atual, m.id]))}
+                      />
+                    </td>
                     <td className="px-3 py-2">{formatData(m.data)}</td>
                     <td className="px-3 py-2">{m.tipo}</td>
                     <td className="px-3 py-2 text-right font-mono tabular">{formatQtd(m.cotas)}</td>

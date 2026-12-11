@@ -17,7 +17,26 @@ export const TIPOS_CUSTO_SEM_CAIXA = ["Doação recebida", "Herança"] as const;
 
 export const TIPOS_SAIDA_IMOVEL = ["Venda de imóvel", "Doação de imóvel"] as const;
 
+/** Dinheiro que saiu. Serve para ver a origem. IPTU e manutenção entram aqui. */
 export const SQL_COMPRAS = `('Compra','Parcela Imóvel','Correção e juros','ITBI / Cartório','Corretagem Imóvel','Imposto Imóvel','Reforma Imóvel','Manutenção Imóvel')`;
+
+/** Custo do bem na declaração. IPTU e manutenção de rotina ficam de fora. */
+export const SQL_CUSTO_BEM = `('Compra','Parcela Imóvel','Correção e juros','ITBI / Cartório','Corretagem Imóvel','Reforma Imóvel','Doação recebida','Herança')`;
+
+const CUSTO_DECLARACAO = new Set<string>([
+  "Compra",
+  "Parcela Imóvel",
+  "Correção e juros",
+  "ITBI / Cartório",
+  "Corretagem Imóvel",
+  "Reforma Imóvel",
+  "Doação recebida",
+  "Herança",
+]);
+
+export function entraNoCustoImovel(tipo: string): boolean {
+  return CUSTO_DECLARACAO.has(tipo);
+}
 
 export function ehImovel(categoria: string | null | undefined): boolean {
   const c = (categoria ?? "").trim();

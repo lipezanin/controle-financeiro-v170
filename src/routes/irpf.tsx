@@ -110,7 +110,7 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
       <SectionTitle
         kicker="Módulo"
         title="02 — Imposto de renda · IRPFM e DARF"
-        description="Lei 15.270/2025: piso de R$ 600 mil, rampa até 10% em R$ 1,2 milhão, escudo fiscal e DARF 6015. O motor lê rendimentos e vendas do SQLite local."
+        description="IRPFM a partir de 2026, projeção anual. Exterior financeiro a 15% na declaração desde 2024. O teto de distribuição é planejamento, não é imposto."
       />
 
       {erro ? <p className="mb-4 text-sm text-loss">{erro}</p> : null}
@@ -132,6 +132,7 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
         <KpiCard
           label="Teto máximo adicional (mês)"
           value={formatBRL(r?.tetoAdicionalMes)}
+          hint="Planejamento. Não é imposto devido."
           tom="accent"
         />
         <KpiCard label="Headroom até R$ 600 mil" value={formatBRL(r?.headroom)} />
@@ -212,7 +213,7 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
         <KpiCard
           label="Limite mensal (até dez)"
           value={formatBRL(r?.limiteMensalDistribuicao)}
-          hint="Headroom dividido pelos meses restantes, inclusive o atual"
+          hint="Planejamento da distribuição. Não é imposto devido."
           tom="accent"
         />
         <KpiCard label="Meses restantes (incl. atual)" value={r ? String(r.mesesRestantes) : "—"} />
@@ -222,6 +223,28 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
           value={formatBRL(r?.tetoAdicionalMes)}
         />
       </div>
+
+      <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+        Os quatro números do ano
+      </p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="Imposto gerado"
+          value={formatBRL(r?.impostoGerado)}
+          hint="IRPFM, DARF, ganho de capital e 15% do exterior"
+        />
+        <KpiCard label="Créditos para abater" value={formatBRL(r?.creditoAbatimento)} tom="gain" />
+        <KpiCard label="DARF do ano" value={formatBRL(r?.darfGeradoAno)} hint="Bolsa, FII, day trade, ganho de capital e carnê-leão" />
+        <KpiCard
+          label="A pagar na declaração"
+          value={formatBRL(r?.aPagarDeclaracao)}
+          hint="15% do exterior depois do crédito estrangeiro, mais o IRPFM que o crédito não cobriu"
+        />
+      </div>
+      <p className="mb-6 mt-2 text-xs text-subtle">
+        O mês a mês do IRPFM é projeção do imposto anual. Não é um imposto do mês. O imposto pago no exterior só abate os 15% daquele mesmo rendimento.
+        {r && r.impostoExterior > 0 ? ` Exterior no ano: ${formatBRL(r.impostoExterior)}. Crédito estrangeiro aproveitado: ${formatBRL(r.creditoExterior)}.` : ""}
+      </p>
 
       <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
         Rendimentos / aportes / DARF
@@ -250,7 +273,7 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
       </div>
 
       <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-        02.8 — Motor mensal IRPFM
+        02.8 — Motor mensal IRPFM · projeção do imposto anual
       </p>
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="zebra min-w-[1100px] w-full border-collapse text-left text-xs">

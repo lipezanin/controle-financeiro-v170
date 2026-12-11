@@ -12,7 +12,7 @@ import { consultar, executar, getDb, salvarDb, type LinhaSql } from "@/lib/finan
 import { MESES_CURTOS } from "@/services/irpf-service";
 import { garantirImportacaoInicial } from "@/utils/import-excel";
 
-import { SQL_COMPRAS } from "@/lib/financeiro/imovel";
+import { SQL_COMPRAS, SQL_CUSTO_BEM } from "@/lib/financeiro/imovel";
 const LIMIAR_PADRAO = 0.8;
 
 function num(v: unknown): number {
@@ -102,6 +102,10 @@ export async function resumirControleFiscal(anoForcado?: number): Promise<Resumo
     db,
     `SELECT data, valor_brl AS v FROM transacoes WHERE tipo_operacao IN ${SQL_COMPRAS}`,
   ).map((r) => ({ data: campo(r, "data"), valor: num(campo(r, "v")) }));
+  const custoBem: { data: unknown; valor: number }[] = consultar(
+    db,
+    `SELECT data, valor_brl AS v FROM transacoes WHERE tipo_operacao IN ${SQL_CUSTO_BEM}`,
+  ).map((r) => ({ data: campo(r, "data"), valor: num(campo(r, "v")) }));
 
   const vendas: { data: unknown; valor: number }[] = consultar(
     db,
@@ -139,9 +143,9 @@ export async function resumirControleFiscal(anoForcado?: number): Promise<Resumo
   const noAno = (dt: { ano: number }) => dt.ano === ano;
 
   const patrimonioInicial =
-    somarFluxo(compras, antes) + somarFluxo(rf, antes) - somarFluxo(vendas, antes) - somarFluxo(rfResgates, antes);
+    somarFluxo(custoBem, antes) + somarFluxo(rf, antes) - somarFluxo(vendas, antes) - somarFluxo(rfResgates, antes);
   const patrimonioFinal =
-    somarFluxo(compras, (d) => d.raw < corteFim) +
+    somarFluxo(custoBem, (d) => d.raw < corteFim) +
     somarFluxo(rf, (d) => d.raw < corteFim) -
     somarFluxo(vendas, (d) => d.raw < corteFim) -
     somarFluxo(rfResgates, (d) => d.raw < corteFim);

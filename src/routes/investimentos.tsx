@@ -21,7 +21,7 @@ import {
 } from "@/services/investimento-service";
 import { evolucaoYoc, type PontoYoc } from "@/services/rentabilidade-service";
 import { serieCotacao, cicloHistoricoNoturno, type PontoHistorico } from "@/services/historico-mercado-service";
-import { lerSinal, lerSinaisLocais, salvarAlvoVenda, type SinalAtivo } from "@/services/sinal-mercado-service";
+import { lerSinal, salvarAlvoVenda, type SinalAtivo } from "@/services/sinal-mercado-service";
 import { lerAlvosAlocacao, montarAlocacao, salvarAlvoAlocacao } from "@/services/alocacao-service";
 import { CampoValor } from "@/components/campo-valor";
 import { parseNumeroBR } from "@/utils/numeros-br";
@@ -57,7 +57,6 @@ export function TelaInvestimentos({
   const [seriePreco, setSeriePreco] = useState<PontoHistorico[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [erroLista, setErroLista] = useState<string | null>(null);
-  const [sinais, setSinais] = useState<SinalAtivo[]>([]);
   const [sinalAtivo, setSinalAtivo] = useState<SinalAtivo | null>(null);
   const [alvo, setAlvo] = useState("");
   const [alvosCarteira, setAlvosCarteira] = useState<Map<string, number>>(new Map());
@@ -85,17 +84,6 @@ export function TelaInvestimentos({
   useEffect(() => {
     void lerAlvosAlocacao().then(setAlvosCarteira);
   }, []);
-
-  useEffect(() => {
-    const itens = (carteira?.ativas ?? [])
-      .flatMap((g) => g.posicoes.map((p) => ({ ticker: p.ticker, categoria: p.categoria })))
-      .filter((p) => p.categoria !== "Fundos de Investimento" && p.categoria !== "Renda Fixa" && p.categoria !== "Imóvel");
-    if (!itens.length) {
-      setSinais([]);
-      return;
-    }
-    void lerSinaisLocais(itens).then(setSinais);
-  }, [carteira]);
 
   const atualizar = useCallback(async (t: string) => {
     setTicker(t);
@@ -482,43 +470,6 @@ export function TelaInvestimentos({
           })}
         />
       </div>
-
-      {sinais.length ? (
-        <>
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-            Orientação pelo fechamento
-          </p>
-          <p className="mb-3 text-xs text-muted">
-            Compra ou venda pela média de 20 e de 50 pregões do Yahoo, quando o histórico local ainda não tem esses fechamentos, mais o preço alvo que você gravar na análise do ativo.
-          </p>
-          <div className="mb-8 overflow-x-auto rounded-[16px] border border-border">
-            <table className="zebra min-w-[640px] w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-                  <th className="px-3 py-2">Ativo</th>
-                  <th className="px-3 py-2">Mercado</th>
-                  <th className="px-3 py-2">Tendência</th>
-                  <th className="px-3 py-2">Motivo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sinais.map((s) => (
-                  <tr key={s.ticker}>
-                    <td className="px-3 py-2">
-                      <button type="button" className="font-medium text-accent" onClick={() => void navigate({ to: "/investimentos-historico", search: { ticker: s.ticker } })}>
-                        {s.ticker}
-                      </button>
-                    </td>
-                    <td className={s.orientacao === "Venda" ? "px-3 py-2 text-loss" : s.orientacao === "Compra" ? "px-3 py-2 text-gain" : "px-3 py-2"}>{s.orientacao}</td>
-                    <td className="px-3 py-2">{s.tendencia}</td>
-                    <td className="px-3 py-2 text-muted">{s.motivo}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : null}
 
       <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
         Carteira {aba === "ativa" ? "ativa (qtd > 0)" : "inativa / histórico"} · {nPos} posições

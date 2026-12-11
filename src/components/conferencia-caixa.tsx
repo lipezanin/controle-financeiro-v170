@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useMercadoAtualizado } from "@/hooks/use-mercado-atualizado";
 import { rotuloOrdem, useOrdenacao } from "@/hooks/use-ordenacao";
 import { CampoValor } from "@/components/campo-valor";
+import { BarraExclusao } from "@/components/barra-exclusao";
 import { Button } from "@/components/ui/button";
 import { formatBRL, formatData } from "@/lib/financeiro/format";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function ConferenciaCaixaPainel({
   const [editData, setEditData] = useState("");
   const [editContado, setEditContado] = useState("");
   const [editObs, setEditObs] = useState("");
+  const [marcados, setMarcados] = useState<number[]>([]);
   const ordem = useOrdenacao<"data" | "sistema" | "contado" | "dif" | "ajuste" | "obs">("data");
 
   const carregar = useCallback(async () => {
@@ -157,10 +159,27 @@ export function ConferenciaCaixaPainel({
       </form>
       )}
 
+      {modo === "analise" ? null : (
+        <BarraExclusao
+          selecionados={marcados.length}
+          onExcluirSelecionados={async () => {
+            if (!marcados.length || !window.confirm(`Excluir ${marcados.length} conferência(s)?`)) return;
+            for (const id of marcados) await excluirConferencia(id);
+            setMarcados([]);
+            await carregar();
+          }}
+          onExcluirTodos={async () => {
+            for (const c of lista) await excluirConferencia(c.id);
+            setMarcados([]);
+            await carregar();
+          }}
+        />
+      )}
       <div className="overflow-x-auto rounded-[16px] border border-border">
         <table className="zebra min-w-[720px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+              <th className="px-3 py-2.5" />
               <th className="px-3 py-2.5"><button type="button" onClick={() => ordem.toggle("data")}>Data{rotuloOrdem(ordem.chave === "data", ordem.dir)}</button></th>
               <th className="px-3 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("sistema")}>Sistema{rotuloOrdem(ordem.chave === "sistema", ordem.dir)}</button></th>
               <th className="px-3 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("contado")}>Contado{rotuloOrdem(ordem.chave === "contado", ordem.dir)}</button></th>
@@ -173,7 +192,7 @@ export function ConferenciaCaixaPainel({
           <tbody>
             {lista.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-subtle">
+                <td colSpan={8} className="px-3 py-6 text-center text-subtle">
                   Nenhuma conferência ainda.
                 </td>
               </tr>
@@ -181,7 +200,7 @@ export function ConferenciaCaixaPainel({
               linhas.map((c) => (
                 <tr key={c.id}>
                   {editId === c.id ? (
-                    <td colSpan={7} className="px-3 py-2">
+                    <td colSpan={8} className="px-3 py-2">
                       <div className="flex flex-wrap items-end gap-2">
                         <input
                           type="date"
@@ -224,6 +243,15 @@ export function ConferenciaCaixaPainel({
                     </td>
                   ) : (
                     <>
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          checked={marcados.includes(c.id)}
+                          onChange={() =>
+                            setMarcados((atual) => (atual.includes(c.id) ? atual.filter((id) => id !== c.id) : [...atual, c.id]))
+                          }
+                        />
+                      </td>
                       <td className="px-3 py-2 font-mono tabular">{formatData(c.data)}</td>
                       <td className="px-3 py-2 text-right font-mono tabular">{formatBRL(c.saldoSistema)}</td>
                       <td className="px-3 py-2 text-right font-mono tabular">{formatBRL(c.saldoContado)}</td>

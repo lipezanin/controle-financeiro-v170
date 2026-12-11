@@ -32,8 +32,12 @@ export function sessaoValida(): SessaoSupabase | null {
 
 export function gravarSessaoSupabase(s: SessaoSupabase | null): void {
   if (typeof window === "undefined") return;
-  if (!s) localStorage.removeItem(CHAVE);
-  else localStorage.setItem(CHAVE, JSON.stringify(s));
+  try {
+    if (!s) localStorage.removeItem(CHAVE);
+    else localStorage.setItem(CHAVE, JSON.stringify(s));
+  } catch {
+    /* navegador da conversa pode bloquear o armazenamento */
+  }
 }
 
 export function idDispositivo(): string {

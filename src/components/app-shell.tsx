@@ -91,6 +91,7 @@ const NAV: {
     to: "/investimentos",
     filhos: [
       { label: "Carteira ativa", to: "/investimentos" },
+      { label: "Radar de ativos", to: "/investimentos-radar" },
       { label: "Carteira inativa", to: "/investimentos-inativa" },
       { label: "Histórico e Análise de Ativos", to: "/investimentos-historico" },
       { label: "Proventos recebidos", to: "/proventos" },

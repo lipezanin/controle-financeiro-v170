@@ -9,6 +9,7 @@ import { serieCotacao } from "@/services/historico-mercado-service";
 
 export type SinalAtivo = {
   ticker: string;
+  categoria: string;
   preco: number | null;
   mm20: number | null;
   mm50: number | null;
@@ -58,11 +59,11 @@ async function alvos(): Promise<Map<string, number>> {
   return mapa;
 }
 
-function montar(ticker: string, closes: number[], alvo: number | null): SinalAtivo {
+function montar(ticker: string, categoria: string, closes: number[], alvo: number | null): SinalAtivo {
   const preco = closes.length ? closes[closes.length - 1] : null;
   const mm20 = media(closes, 20);
   const mm50 = media(closes, 50);
-  return { ticker, preco, mm20, mm50, alvoVenda: alvo, ...classificar(preco, mm20, mm50, alvo) };
+  return { ticker, categoria, preco, mm20, mm50, alvoVenda: alvo, ...classificar(preco, mm20, mm50, alvo) };
 }
 
 /** Histórico local. Se não houver 20 fechamentos, completa com o gráfico diário do Yahoo. */
@@ -87,7 +88,7 @@ export async function lerSinaisLocais(itens: { ticker: string; categoria: string
       if (closes.length < 20 && categoria !== "Fundos de Investimento" && categoria !== "Renda Fixa") {
         closes = await fechamentosYahoo(ticker, categoria);
       }
-      out[i] = montar(ticker, closes, mapa.get(ticker) ?? null);
+      out[i] = montar(ticker, categoria, closes, mapa.get(ticker) ?? null);
     }
   }
   await Promise.all(Array.from({ length: Math.min(3, fila.length) }, () => worker()));
@@ -118,7 +119,7 @@ async function fechamentosYahoo(ticker: string, categoria: string): Promise<numb
 export async function lerSinal(ticker: string, categoria: string): Promise<SinalAtivo> {
   const mapa = await alvos();
   const closes = await fechamentosYahoo(ticker, categoria);
-  return montar(ticker, closes, mapa.get(ticker.toUpperCase()) ?? null);
+  return montar(ticker, categoria, closes, mapa.get(ticker.toUpperCase()) ?? null);
 }
 
 export async function salvarAlvoVenda(ticker: string, preco: number | null): Promise<void> {

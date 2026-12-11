@@ -1,15 +1,16 @@
 /**
- * Credenciais públicas do projeto Supabase (espelho / backup).
- * Somente URL + anon. Nunca service_role neste módulo.
+ * Credenciais públicas do espelho. O ambiente da conversa ainda injeta o
+ * projeto antigo (wnhytbojvaiamlofkaoe), que foi apagado. Ignoramos essa
+ * variável: ela faz o celular responder "Load failed".
+ * No preview a chamada fica no mesmo endereço. O Windows fala direto.
  */
 
-export const SUPABASE_URL =
-  (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ||
-  "https://hikgutvdbtckxggblpab.supabase.co";
+const PROJETO = "https://hikgutvdbtckxggblpab.supabase.co";
 
 export const SUPABASE_ANON_KEY =
-  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhpa2d1dHZkYnRja3hnZ2JscGFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjY0NTEsImV4cCI6MjExMTQwMjQ1MX0.SxzdSt0kHrNgwoHxy-EwR8gd_mdcu4_lb8vgLYTyINQ";
+
+export const SUPABASE_URL = import.meta.env.DEV ? "/espelho-supabase" : PROJETO;
 
 export const SUPABASE_REST = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1`;
 

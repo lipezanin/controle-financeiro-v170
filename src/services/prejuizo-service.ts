@@ -1,8 +1,10 @@
 import { consultar, executar, getDb, salvarDb, type LinhaSql } from "@/lib/financeiro/db";
 import { ehImovel, ehSaidaImovel } from "@/lib/financeiro/imovel";
+import { INICIO_IRPFM } from "@/lib/financeiro/regras-ir";
 import {
   apurarCestas,
   CESTAS,
+  saldoZerado,
   type Cesta,
   type LinhaPrejuizo,
   type OpCesta,
@@ -25,13 +27,21 @@ function campo(row: LinhaSql, nome: string): unknown {
   return null;
 }
 
-export function cestaDaVenda(tipo: string, origem: string, categoria: string): Cesta | null {
+export function cestaDaVenda(tipo: string, origem: string, categoria: string, descricao = "", ticker = ""): Cesta | null {
   if (ehImovel(categoria) || ehSaidaImovel(tipo)) return null;
   if (categoria === "Veículos" || categoria === "Veiculo") return null;
-  if (!/venda/i.test(tipo)) return null;
-  if (/day/i.test(tipo)) return "daytrade";
+  const blob = `${tipo} ${categoria} ${descricao} ${ticker}`.toLowerCase();
+  const day = /day[\s-]?trade|\bday\b/.test(blob);
+  if (!/venda/i.test(tipo) && !day) return null;
+  if (day) return "daytrade";
   if (origem === "Internacional") return "exterior";
-  if (categoria === "Fundos Imobiliários") return "fii";
+  if (/fiagro/.test(blob)) return "fiagro";
+  if (categoria === "Fundos Imobiliários" || /\bfii\b|imobili[aá]rio/.test(blob)) return "fii";
+  if (/ouro/.test(blob)) return "ouro";
+  if (/\btermo\b/.test(blob)) return "termo";
+  if (/op[cç][aã]o/.test(blob)) return "opcoes";
+  if (/bdr/.test(blob) || /(?:32|33|34|35|39)$/.test(ticker.trim().toUpperCase())) return "bdr";
+  if (/etf/.test(blob)) return /renda fixa|\bfixa\b|\brf\b/.test(blob) ? "etf_rf" : "etf";
   return "acoes";
 }
 
@@ -50,14 +60,16 @@ function operacoes(db: Awaited<ReturnType<typeof getDb>>): OpAno[] {
   const ops: OpAno[] = [];
   for (const r of consultar(
     db,
-    `SELECT data, tipo_operacao, categoria, origem, classif_irpfm, ganho_capital_brl, valor_brl
+    `SELECT data, tipo_operacao, categoria, origem, ticker, observacao, nota, classif_irpfm, ganho_capital_brl, valor_brl
      FROM transacoes
      WHERE deleted_at IS NULL OR TRIM(CAST(deleted_at AS TEXT)) = ''`,
   )) {
     const tipo = str(campo(r, "tipo_operacao"));
     const origem = str(campo(r, "origem"));
     const categoria = str(campo(r, "categoria"));
-    const cesta = cestaDaVenda(tipo, origem, categoria);
+    const ticker = str(campo(r, "ticker"));
+    const texto = `${str(campo(r, "observacao"))} ${str(campo(r, "nota"))}`;
+    const cesta = cestaDaVenda(tipo, origem, categoria, texto, ticker);
     if (!cesta) continue;
     const data = str(campo(r, "data")).slice(0, 10);
     const mes = Number(data.slice(5, 7));
@@ -69,7 +81,7 @@ function operacoes(db: Awaited<ReturnType<typeof getDb>>): OpAno[] {
       cesta,
       gc: num(campo(r, "ganho_capital_brl")),
       venda: num(campo(r, "valor_brl")),
-      entraIrpfm: entraIrpfm(str(campo(r, "classif_irpfm"))),
+      entraIrpfm: data >= INICIO_IRPFM && entraIrpfm(str(campo(r, "classif_irpfm"))),
     });
   }
   return ops;
@@ -101,7 +113,7 @@ export async function fichaPrejuizo(ano: number, isencaoAcoes: number): Promise<
   const db = await getDb();
   const todas = operacoes(db);
   const informe = await lerInformePrejuizo(ano);
-  const saldo = { acoes: 0, daytrade: 0, fii: 0, exterior: 0 };
+  const saldo = saldoZerado();
   for (const cesta of CESTAS) {
     if (informe[cesta] != null) {
       saldo[cesta] = informe[cesta] ?? 0;
