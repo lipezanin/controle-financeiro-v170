@@ -2,10 +2,11 @@
  * Processo principal do app desktop (Windows).
  * Sobe o servidor Nitro local e abre a janela. Dados no SQLite/IndexedDB.
  */
-const { app, BrowserWindow, shell, session, ipcMain, net } = require("electron");
+const { app, BrowserWindow, shell, session, ipcMain } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
+const https = require("node:https");
 const path = require("node:path");
 
 const PORT = Number(process.env.CF_PORT || 47200);
@@ -111,57 +112,94 @@ function hostPermitido(url) {
   }
 }
 
-function baixarBinario(url, dest, tipo) {
+function baixarBinario(url, dest, tipo, saltos = 0) {
   return new Promise((resolve, reject) => {
+    if (saltos > 8) {
+      reject(new Error("Muitos redirecionamentos no download."));
+      return;
+    }
     if (!hostPermitido(url)) {
       reject(new Error("URL de atualização não permitida."));
       return;
     }
-    const req = net.request({ url, redirect: "manual" });
-    req.setHeader("User-Agent", "ControleFinanceiro");
-    req.setHeader("Accept", "application/octet-stream");
-    req.on("response", (res) => {
-      const codigo = res.statusCode || 0;
-      const locRaw = res.headers.location;
-      const loc = Array.isArray(locRaw) ? locRaw[0] : locRaw;
-      if (codigo >= 300 && codigo < 400 && loc) {
-        res.resume();
-        baixarBinario(new URL(loc, url).href, dest, tipo).then(resolve, reject);
-        return;
-      }
-      if (codigo !== 200) {
-        res.resume();
-        reject(new Error(`Download HTTP ${codigo}`));
-        return;
-      }
-      const arquivo = fs.createWriteStream(dest);
-      res.pipe(arquivo);
-      arquivo.on("finish", () =>
-        arquivo.close(() => {
-          try {
-            const st = fs.statSync(dest);
-            const cab = Buffer.alloc(8);
-            const fd = fs.openSync(dest, "r");
-            fs.readSync(fd, cab, 0, 8, 0);
-            fs.closeSync(fd);
-            const marca = cab.toString("ascii");
-            const html = marca.trim().startsWith("<") || marca.trim().startsWith("{");
-            const ok = !html && (tipo === "zip" ? marca.startsWith("PK") && st.size > 100 : marca.startsWith("MZ") && st.size > 1_000_000);
-            if (!ok) {
-              fs.rmSync(dest, { force: true });
-              reject(new Error(tipo === "zip" ? "O arquivo baixado não é o pacote de atualização." : "O arquivo baixado não é o instalador."));
-              return;
+    let alvo;
+    try {
+      alvo = new URL(url);
+    } catch {
+      reject(new Error("URL de atualização inválida."));
+      return;
+    }
+    const lib = alvo.protocol === "http:" ? http : https;
+    const req = lib.request(
+      {
+        protocol: alvo.protocol,
+        hostname: alvo.hostname,
+        port: alvo.port || undefined,
+        path: `${alvo.pathname}${alvo.search}`,
+        method: "GET",
+        headers: {
+          "User-Agent": "ControleFinanceiro",
+          Accept: "application/octet-stream,*/*",
+        },
+      },
+      (res) => {
+        const codigo = res.statusCode || 0;
+        const loc = res.headers.location;
+        if (codigo >= 300 && codigo < 400 && loc) {
+          res.resume();
+          baixarBinario(new URL(loc, url).href, dest, tipo, saltos + 1).then(resolve, reject);
+          return;
+        }
+        if (codigo !== 200) {
+          res.resume();
+          reject(new Error(`Download HTTP ${codigo}`));
+          return;
+        }
+        const arquivo = fs.createWriteStream(dest);
+        const falhou = (e) => {
+          arquivo.destroy();
+          fs.rmSync(dest, { force: true });
+          reject(e);
+        };
+        res.pipe(arquivo);
+        arquivo.on("finish", () =>
+          arquivo.close(() => {
+            try {
+              const st = fs.statSync(dest);
+              const cab = Buffer.alloc(8);
+              const fd = fs.openSync(dest, "r");
+              fs.readSync(fd, cab, 0, 8, 0);
+              fs.closeSync(fd);
+              const marca = cab.toString("ascii");
+              const html = marca.trim().startsWith("<") || marca.trim().startsWith("{");
+              const ok =
+                !html &&
+                (tipo === "zip"
+                  ? marca.startsWith("PK") && st.size > 100
+                  : marca.startsWith("MZ") && st.size > 1_000_000);
+              if (!ok) {
+                fs.rmSync(dest, { force: true });
+                reject(
+                  new Error(
+                    tipo === "zip"
+                      ? "O arquivo baixado não é o pacote de atualização."
+                      : "O arquivo baixado não é o instalador.",
+                  ),
+                );
+                return;
+              }
+              resolve(dest);
+            } catch (e) {
+              reject(e);
             }
-            resolve(dest);
-          } catch (e) {
-            reject(e);
-          }
-        }),
-      );
-      arquivo.on("error", reject);
-      res.on("error", reject);
-    });
+          }),
+        );
+        arquivo.on("error", falhou);
+        res.on("error", falhou);
+      },
+    );
     req.on("error", reject);
+    req.setTimeout(180000, () => req.destroy(new Error("Tempo esgotado no download.")));
     req.end();
   });
 }
