@@ -37,6 +37,7 @@ import {
 } from "@/services/atualizacao-automatica-service";
 import { sincronizarAoAbrir } from "@/services/sync-service";
 import { iniciarChecagemUpdate } from "@/services/update-service";
+import { zerarBasesNaAbertura } from "@/services/zerar-base-service";
 
 type Filho = {
   label: string;
@@ -360,9 +361,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    iniciarAtualizacaoAutomatica();
-    void sincronizarAoAbrir();
-    iniciarChecagemUpdate();
+    void (async () => {
+      await zerarBasesNaAbertura();
+      iniciarAtualizacaoAutomatica();
+      void sincronizarAoAbrir();
+      iniciarChecagemUpdate();
+    })();
   }, []);
 
   return (

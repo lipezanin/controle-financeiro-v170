@@ -392,6 +392,9 @@ function migrarSchema(db: Database): void {
   gatilho("fundos_cotas", "cnpj = NEW.cnpj AND data = NEW.data");
   gatilho("alocacao_alvo", "categoria = NEW.categoria");
   gatilho("alvos_preco", "ticker = NEW.ticker");
+  garantirColuna(db, "alvos_preco", "preco_compra", "REAL");
+  garantirColuna(db, "alvos_preco", "monitorar", "INTEGER");
+  garantirColuna(db, "alvos_preco", "categoria", "TEXT");
   db.run(`
     CREATE TABLE IF NOT EXISTS irpf_prejuizo_informe (
       ano INTEGER NOT NULL,
@@ -528,6 +531,32 @@ export async function getDb(): Promise<Database> {
       });
   }
   return iniciando;
+}
+
+/** Fecha o SQLite em memória e apaga o arquivo do IndexedDB. O próximo getDb cria um banco vazio. */
+export async function apagarArquivoLocal(): Promise<void> {
+  somenteCliente();
+  if (instancia) {
+    try {
+      instancia.close();
+    } catch {
+      /* já fechado */
+    }
+  }
+  instancia = null;
+  iniciando = null;
+  const nomes = [IDB_NAME, "controle-financeiro", "controle-financeiro-v1"];
+  await Promise.all(
+    nomes.map(
+      (nome) =>
+        new Promise<void>((resolve) => {
+          const req = indexedDB.deleteDatabase(nome);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+          req.onblocked = () => resolve();
+        }),
+    ),
+  );
 }
 
 /** Persiste o estado atual no IndexedDB e avisa as telas abertas. */

@@ -134,3 +134,105 @@ export async function salvarAlvoVenda(ticker: string, preco: number | null): Pro
   );
   await salvarDb();
 }
+
+export type Monitorado = {
+  ticker: string;
+  categoria: string;
+  precoCompra: number | null;
+  precoVenda: number | null;
+};
+
+export const PRAZOS_GRAFICO = [
+  { id: "1d", rotulo: "1D", range: "1d", interval: "5m" },
+  { id: "30d", rotulo: "30D", range: "1mo", interval: "1d" },
+  { id: "6m", rotulo: "6M", range: "6mo", interval: "1d" },
+  { id: "1a", rotulo: "1A", range: "1y", interval: "1d" },
+  { id: "5a", rotulo: "5A", range: "5y", interval: "1wk" },
+] as const;
+
+export type PrazoGrafico = (typeof PRAZOS_GRAFICO)[number]["id"];
+
+export async function listarMonitorados(): Promise<Monitorado[]> {
+  const db = await getDb();
+  return consultar(
+    db,
+    `SELECT ticker, categoria, preco_compra, preco_venda FROM alvos_preco
+     WHERE COALESCE(monitorar, 0) = 1
+       AND (deleted_at IS NULL OR TRIM(COALESCE(deleted_at, '')) = '')
+     ORDER BY ticker`,
+  ).map((r) => ({
+    ticker: String(r.ticker),
+    categoria: String(r.categoria ?? ""),
+    precoCompra: r.preco_compra == null ? null : Number(r.preco_compra),
+    precoVenda: r.preco_venda == null ? null : Number(r.preco_venda),
+  }));
+}
+
+export async function salvarMonitor(input: {
+  ticker: string;
+  categoria: string;
+  precoCompra: number | null;
+  precoVenda: number | null;
+}): Promise<void> {
+  const db = await getDb();
+  const ticker = input.ticker.trim().toUpperCase();
+  if (!ticker) return;
+  const agora = new Date().toISOString();
+  executar(
+    db,
+    `INSERT INTO alvos_preco (ticker, categoria, preco_compra, preco_venda, monitorar, sync_status, updated_at)
+     VALUES (?, ?, ?, ?, 1, 'pending', ?)
+     ON CONFLICT(ticker) DO UPDATE SET
+       categoria = excluded.categoria,
+       preco_compra = excluded.preco_compra,
+       preco_venda = excluded.preco_venda,
+       monitorar = 1,
+       deleted_at = NULL,
+       sync_status = 'pending',
+       updated_at = excluded.updated_at`,
+    [ticker, input.categoria, input.precoCompra, input.precoVenda, agora],
+  );
+  await salvarDb();
+}
+
+export async function removerMonitor(ticker: string): Promise<void> {
+  const db = await getDb();
+  executar(
+    db,
+    `UPDATE alvos_preco SET monitorar = 0, sync_status = 'pending', updated_at = ? WHERE ticker = ?`,
+    [new Date().toISOString(), ticker.trim().toUpperCase()],
+  );
+  await salvarDb();
+}
+
+export async function serieMonitor(
+  ticker: string,
+  categoria: string,
+  prazo: PrazoGrafico,
+): Promise<{ data: string; preco: number }[]> {
+  const def = PRAZOS_GRAFICO.find((p) => p.id === prazo) ?? PRAZOS_GRAFICO[2];
+  const symbol = B3.has(categoria) || !categoria ? `${ticker.toUpperCase()}.SA` : ticker.toUpperCase();
+  const r = await fetch(
+    `/proxy/cotacao?symbol=${encodeURIComponent(symbol)}&range=${def.range}&interval=${def.interval}`,
+  );
+  if (!r.ok) return [];
+  const json = (await r.json()) as {
+    chart?: { result?: { timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[] }[] } }[] };
+  };
+  const bloco = json.chart?.result?.[0];
+  const tempos = bloco?.timestamp ?? [];
+  const fecha = bloco?.indicators?.quote?.[0]?.close ?? [];
+  const pontos: { data: string; preco: number }[] = [];
+  for (let i = 0; i < tempos.length; i++) {
+    const preco = fecha[i];
+    const ts = tempos[i];
+    if (preco == null || ts == null || !(preco > 0)) continue;
+    const d = new Date(ts * 1000);
+    const data =
+      prazo === "1d"
+        ? d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        : d.toISOString().slice(0, 10);
+    pontos.push({ data, preco });
+  }
+  return pontos;
+}

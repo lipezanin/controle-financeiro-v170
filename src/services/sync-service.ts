@@ -545,6 +545,21 @@ function inserirDoNuvem(db: Awaited<ReturnType<typeof getDb>>, tabela: TabelaEsp
   executar(db, `INSERT OR REPLACE INTO ${tabela} (${cols.join(",")}) VALUES (${ph})`, vals);
 }
 
+export async function apagarEspelhoDoUsuario(): Promise<boolean> {
+  const sessao = sessaoValida() ?? (await restaurarSessao());
+  if (!sessao) return false;
+  accessToken = sessao.accessToken;
+  let ok = true;
+  for (const tabela of TABELAS_ESPELHO) {
+    const res = await restAuth(`${tabela}?user_id=eq.${sessao.userId}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" },
+    });
+    if (!res.ok && res.status !== 404 && !tabelaInexistente(res.texto)) ok = false;
+  }
+  return ok;
+}
+
 export async function sincronizarAgora(): Promise<StatusSync> {
   if (rodando) return status;
   rodando = true;
@@ -566,6 +581,14 @@ export async function sincronizarAgora(): Promise<StatusSync> {
       return status;
     }
     accessToken = sessao.accessToken;
+    if (typeof localStorage !== "undefined" && localStorage.getItem("cf-nuvem-a-zerar") === "1") {
+      const limpou = await apagarEspelhoDoUsuario();
+      if (!limpou) {
+        emitir({ estado: "erro", detalhe: "A nuvem ainda não foi esvaziada. O sync não vai repor os lançamentos." });
+        return status;
+      }
+      localStorage.removeItem("cf-nuvem-a-zerar");
+    }
     const device = idDispositivo();
     colunasFora.clear();
     let enviados = 0;

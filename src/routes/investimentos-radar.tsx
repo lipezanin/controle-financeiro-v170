@@ -1,8 +1,24 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { CampoValor } from "@/components/campo-valor";
+import { GraficoPrecoAtivo } from "@/components/graficos-financeiro";
 import { SectionTitle } from "@/components/section-title";
+import { TickerCampo } from "@/components/ticker-campo";
+import { Button } from "@/components/ui/button";
+import { useMercadoAtualizado } from "@/hooks/use-mercado-atualizado";
 import { listarCarteira } from "@/services/investimento-service";
-import { lerSinaisLocais, type SinalAtivo } from "@/services/sinal-mercado-service";
+import {
+  PRAZOS_GRAFICO,
+  lerSinaisLocais,
+  listarMonitorados,
+  removerMonitor,
+  salvarMonitor,
+  serieMonitor,
+  type Monitorado,
+  type PrazoGrafico,
+  type SinalAtivo,
+} from "@/services/sinal-mercado-service";
+import { parseNumeroBR } from "@/utils/numeros-br";
 
 export const Route = createFileRoute("/investimentos-radar")({
   component: Pagina,
@@ -15,6 +31,28 @@ const COLUNAS = [
 ];
 
 function Pagina() {
+  const [aba, setAba] = useState<"radar" | "monitor">("radar");
+  return (
+    <div className="mx-auto max-w-6xl">
+      <SectionTitle
+        kicker="Investimentos"
+        title="Radar de ativos"
+        description="A carteira sugere compra, venda ou manutenção. O monitoramento é a lista que você cadastra, com preço alvo e o gráfico do período."
+      />
+      <div className="mb-6 flex gap-2">
+        <Button type="button" variant={aba === "radar" ? "default" : "secondary"} onClick={() => setAba("radar")}>
+          Carteira
+        </Button>
+        <Button type="button" variant={aba === "monitor" ? "default" : "secondary"} onClick={() => setAba("monitor")}>
+          Monitoramento
+        </Button>
+      </div>
+      {aba === "radar" ? <AbaCarteira /> : <AbaMonitor />}
+    </div>
+  );
+}
+
+function AbaCarteira() {
   const navigate = useNavigate();
   const [sinais, setSinais] = useState<SinalAtivo[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,12 +70,7 @@ function Pagina() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <SectionTitle
-        kicker="Investimentos"
-        title="Radar de ativos"
-        description="Compra, venda ou manutenção pela média de 20 e de 50 pregões, mais o preço alvo gravado na análise do ativo. Agrupado pela categoria da carteira."
-      />
+    <>
       {erro ? <p className="mb-3 text-sm text-loss">{erro}</p> : null}
       {!sinais.length && !erro ? <p className="text-sm text-muted">Nenhum ativo de bolsa na carteira ativa.</p> : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -76,6 +109,149 @@ function Pagina() {
           );
         })}
       </div>
-    </div>
+    </>
+  );
+}
+
+function AbaMonitor() {
+  const [lista, setLista] = useState<Monitorado[]>([]);
+  const [ticker, setTicker] = useState("");
+  const [categoria, setCategoria] = useState("Ações");
+  const [compra, setCompra] = useState("");
+  const [venda, setVenda] = useState("");
+  const [sel, setSel] = useState("");
+  const [prazo, setPrazo] = useState<PrazoGrafico>("1d");
+  const [serie, setSerie] = useState<{ data: string; preco: number }[]>([]);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const carregar = useCallback(async () => {
+    const rows = await listarMonitorados();
+    setLista(rows);
+    setSel((atual) => atual || rows[0]?.ticker || "");
+  }, []);
+
+  useEffect(() => {
+    void carregar().catch((e: unknown) => setErro(e instanceof Error ? e.message : "Falha ao ler o monitoramento"));
+  }, [carregar]);
+
+  const atual = lista.find((m) => m.ticker === sel) ?? null;
+
+  const lerGrafico = useCallback(async () => {
+    if (!atual) {
+      setSerie([]);
+      return;
+    }
+    setSerie(await serieMonitor(atual.ticker, atual.categoria || "Ações", prazo));
+  }, [atual, prazo]);
+
+  useEffect(() => {
+    void lerGrafico().catch(() => setSerie([]));
+  }, [lerGrafico]);
+
+  useMercadoAtualizado(() => {
+    void lerGrafico();
+  });
+
+  const preco = serie.length ? serie[serie.length - 1].preco : null;
+
+  async function incluir() {
+    setErro(null);
+    const chave = ticker.trim().toUpperCase();
+    if (!chave) {
+      setErro("Informe o ticker.");
+      return;
+    }
+    const alvoCompra = compra.trim() ? parseNumeroBR(compra) : null;
+    const alvoVenda = venda.trim() ? parseNumeroBR(venda) : null;
+    await salvarMonitor({
+      ticker: chave,
+      categoria: categoria || "Ações",
+      precoCompra: alvoCompra != null && alvoCompra > 0 ? alvoCompra : null,
+      precoVenda: alvoVenda != null && alvoVenda > 0 ? alvoVenda : null,
+    });
+    setTicker("");
+    setCompra("");
+    setVenda("");
+    setSel(chave);
+    await carregar();
+  }
+
+  function situacao(m: Monitorado, agora: number | null): string {
+    if (agora == null) return "sem cotação";
+    if (m.precoCompra != null && agora <= m.precoCompra) return "atingiu a compra";
+    if (m.precoVenda != null && agora >= m.precoVenda) return "atingiu o gain";
+    return "dentro da faixa";
+  }
+
+  return (
+    <>
+      <form
+        className="mb-6 grid grid-cols-1 gap-3 rounded-[16px] border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void incluir();
+        }}
+      >
+        <label className="text-xs text-muted">
+          Ticker
+          <TickerCampo value={ticker} onChange={setTicker} onCategoria={setCategoria} />
+        </label>
+        <label className="text-xs text-muted">
+          Preço alvo de compra
+          <CampoValor value={compra} onChange={setCompra} />
+        </label>
+        <label className="text-xs text-muted">
+          Preço alvo de gain
+          <CampoValor value={venda} onChange={setVenda} />
+        </label>
+        <div className="flex items-end lg:col-span-2">
+          <Button type="submit">Incluir no monitoramento</Button>
+        </div>
+      </form>
+      {erro ? <p className="mb-3 text-sm text-loss">{erro}</p> : null}
+      {!lista.length ? <p className="text-sm text-muted">Nenhum ativo monitorado. Cadastre um ticker, por exemplo BBAS3.</p> : null}
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {lista.map((m) => {
+          const agora = m.ticker === sel ? preco : null;
+          const estado = m.ticker === sel ? situacao(m, agora) : "abra para atualizar";
+          return (
+            <button
+              key={m.ticker}
+              type="button"
+              className={`rounded-[16px] border p-3 text-left ${m.ticker === sel ? "border-accent bg-surface" : "border-border bg-surface"}`}
+              onClick={() => setSel(m.ticker)}
+            >
+              <span className="font-mono text-sm font-medium text-accent">{m.ticker}</span>
+              <span className="ml-2 text-xs text-muted">{m.categoria || "Ações"}</span>
+              <p className="mt-2 font-mono text-lg text-fg">{agora == null ? "—" : agora.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+              <p className="text-xs text-muted">
+                Compra {m.precoCompra == null ? "—" : m.precoCompra.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                {" · "}
+                Gain {m.precoVenda == null ? "—" : m.precoVenda.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+              </p>
+              <p className={`mt-1 text-xs ${estado.startsWith("atingiu") ? "text-gain" : "text-muted"}`}>{estado}</p>
+            </button>
+          );
+        })}
+      </div>
+      {atual ? (
+        <section className="rounded-[16px] border border-border bg-surface p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-mono text-sm text-fg">{atual.ticker}</h2>
+            <div className="flex gap-1">
+              {PRAZOS_GRAFICO.map((p) => (
+                <Button key={p.id} type="button" size="sm" variant={prazo === p.id ? "default" : "secondary"} onClick={() => setPrazo(p.id)}>
+                  {p.rotulo}
+                </Button>
+              ))}
+            </div>
+          </div>
+          {serie.length ? <GraficoPrecoAtivo dados={serie} nome={atual.ticker} /> : <p className="text-sm text-muted">Sem série neste período.</p>}
+          <button type="button" className="mt-3 text-xs text-loss" onClick={() => void removerMonitor(atual.ticker).then(carregar)}>
+            Tirar do monitoramento
+          </button>
+        </section>
+      ) : null}
+    </>
   );
 }
