@@ -48,7 +48,7 @@ async function gravarUltima(iso: string, detalhe: string): Promise<void> {
   const db = await getDb();
   executar(db, `INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('mercado_atualizado_em', ?)`, [iso]);
   executar(db, `INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('mercado_detalhe', ?)`, [detalhe]);
-  await salvarDb();
+  await salvarDb({ copia: false });
 }
 
 async function ciclo(): Promise<void> {

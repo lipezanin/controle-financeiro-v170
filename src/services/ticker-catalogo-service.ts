@@ -65,7 +65,7 @@ export async function buscarTickers(q: string): Promise<HitTicker[]> {
         [h.symbol, h.nome, h.categoria, new Date().toISOString()],
       );
     }
-    if (remotos.length) await salvarDb();
+    if (remotos.length) await salvarDb({ copia: false });
   } catch {
     /* catálogo local continua */
   }
@@ -115,6 +115,6 @@ export async function alimentarCatalogo(): Promise<number> {
      ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor`,
     [agora],
   );
-  await salvarDb();
+  await salvarDb({ copia: false });
   return Number(consultar(db, `SELECT COUNT(*) AS n FROM tickers_catalogo`)[0]?.n ?? itens.length);
 }

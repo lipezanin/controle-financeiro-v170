@@ -608,7 +608,7 @@ export async function sincronizarAgora(): Promise<StatusSync> {
     }
     silenciarFlush = true;
     try {
-      await salvarDb();
+      await salvarDb({ copia: false });
     } finally {
       silenciarFlush = false;
     }
@@ -631,6 +631,14 @@ export async function sincronizarAgora(): Promise<StatusSync> {
     return status;
   } finally {
     rodando = false;
+  }
+}
+
+export function pausarSync(): void {
+  silenciarFlush = true;
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
   }
 }
 

@@ -32,7 +32,7 @@ export async function gravarSnapshotPatrimonio(): Promise<void> {
      VALUES (?, ?, ?, ?)`,
     [dia, rent.custo, rent.mercado, pat.caixaFisico],
   );
-  await salvarDb();
+  await salvarDb({ copia: false });
 }
 
 function mesChave(v: unknown): string | null {

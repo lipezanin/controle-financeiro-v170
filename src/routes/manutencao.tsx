@@ -8,12 +8,175 @@ import { importarCotahist } from "@/services/cotacao-ativos-service";
 import { checarUpdate, instalarVersao, onStatusUpdate, type StatusUpdate } from "@/services/update-service";
 import { importarPlanilha, importarSeed } from "@/utils/import-excel";
 import { baixarHistoricoEspecie, baixarHistoricoImoveis } from "@/services/relatorio-arquivo";
+import {
+  criarBackupCompleto,
+  listarBackups,
+  resetarBancoCompleto,
+  restaurarBackupCompleto,
+  type BackupItem,
+} from "@/services/backup-service";
+
+type Acao = "resetar" | "backup" | "restaurar";
 
 export const Route = createFileRoute("/manutencao")({
+  validateSearch: (s: Record<string, unknown>): { acao?: Acao } => ({
+    acao: s.acao === "resetar" || s.acao === "backup" || s.acao === "restaurar" ? s.acao : undefined,
+  }),
   component: Pagina,
 });
 
+function avisoGuardado(): string | null {
+  if (typeof sessionStorage === "undefined") return null;
+  const t = sessionStorage.getItem("cf-manutencao-msg");
+  if (t) sessionStorage.removeItem("cf-manutencao-msg");
+  return t;
+}
+
 function Pagina() {
+  const { acao } = Route.useSearch();
+  if (acao === "resetar") return <TelaReset />;
+  if (acao === "backup") return <TelaBackup />;
+  if (acao === "restaurar") return <TelaRestaurar />;
+  return <TelaArquivos />;
+}
+
+function TelaReset() {
+  const [texto, setTexto] = useState("");
+  const [msg, setMsg] = useState(avisoGuardado() ?? "Apaga todos os lançamentos deste computador e o espelho na nuvem.");
+  const [busy, setBusy] = useState(false);
+
+  async function resetar() {
+    if (texto.trim().toUpperCase() !== "RESETAR") {
+      setMsg("Digite RESETAR para confirmar.");
+      return;
+    }
+    setBusy(true);
+    setMsg("Apagando o banco local e a nuvem…");
+    try {
+      await resetarBancoCompleto();
+    } catch (e) {
+      setBusy(false);
+      setMsg(e instanceof Error ? e.message : "Falha ao resetar");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <SectionTitle
+        kicker="Manutenção"
+        title="Resetar banco de dados"
+        description="Uma ação só. Some transações, imóveis, caixa, contas, metas e o espelho. Os backups já gravados na pasta de backups continuam."
+      />
+      <p className="mb-4 text-sm text-muted">{msg}</p>
+      <label className="mb-3 block text-xs text-muted">
+        Digite RESETAR
+        <input
+          className="mt-1 h-10 w-full max-w-xs rounded-md border border-input-border bg-input px-2 text-sm text-fg"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          autoComplete="off"
+        />
+      </label>
+      <Button type="button" disabled={busy} onClick={() => void resetar()}>
+        Apagar todos os dados
+      </Button>
+    </div>
+  );
+}
+
+function TelaBackup() {
+  const [msg, setMsg] = useState(avisoGuardado() ?? "A cópia é gravada fora do banco que o motor usa.");
+  const [busy, setBusy] = useState(false);
+
+  async function criar() {
+    setBusy(true);
+    setMsg("Lendo o banco e gravando a cópia…");
+    try {
+      const r = await criarBackupCompleto();
+      setMsg(r.detalhe);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Falha ao criar o backup");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <SectionTitle
+        kicker="Manutenção"
+        title="Criar backup"
+        description="Grava o SQLite inteiro em Documentos\\Controle Financeiro\\Backups e envia a mesma cópia para a nuvem. Cada lançamento já guarda sozinho o arquivo de antes da alteração. Esta cópia manual não mexe no banco do motor."
+      />
+      <p className="mb-4 text-sm text-muted">{msg}</p>
+      <Button type="button" disabled={busy} onClick={() => void criar()}>
+        Criar backup agora
+      </Button>
+    </div>
+  );
+}
+
+function TelaRestaurar() {
+  const [msg, setMsg] = useState(avisoGuardado() ?? "A data mais recente já vem selecionada.");
+  const [lista, setLista] = useState<BackupItem[]>([]);
+  const [nome, setNome] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void listarBackups()
+      .then((itens) => {
+        setLista(itens);
+        setNome(itens[0]?.nome ?? "");
+      })
+      .catch((e: unknown) => setMsg(e instanceof Error ? e.message : "Falha ao listar backups"));
+  }, []);
+
+  async function restaurar() {
+    const item = lista.find((i) => i.nome === nome);
+    if (!item) {
+      setMsg("Não há backup para restaurar.");
+      return;
+    }
+    if (!window.confirm(`Restaurar o backup de ${item.geradoEm}? Os dados atuais deste computador serão substituídos.`)) return;
+    setBusy(true);
+    setMsg("Restaurando…");
+    try {
+      await restaurarBackupCompleto(item);
+    } catch (e) {
+      setBusy(false);
+      setMsg(e instanceof Error ? e.message : "Falha ao restaurar");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <SectionTitle
+        kicker="Manutenção"
+        title="Restaurar backup"
+        description="A cópia mais recente fica marcada. As automáticas são o banco imediatamente antes de um lançamento, edição ou exclusão. Restaurar essa data desfaz a alteração e esvazia a nuvem para o sync não trazer o que foi apagado."
+      />
+      <p className="mb-4 text-sm text-muted">{msg}</p>
+      {!lista.length ? <p className="mb-4 text-sm text-muted">Nenhum backup encontrado.</p> : null}
+      <div className="mb-4 flex flex-col gap-2">
+        {lista.map((item) => (
+          <label key={item.nome} className="flex items-center gap-2 rounded-[12px] border border-border bg-surface px-3 py-2 text-sm">
+            <input type="radio" name="backup" checked={nome === item.nome} onChange={() => setNome(item.nome)} />
+            <span className="font-mono">{item.geradoEm}</span>
+            <span className="text-xs text-muted">
+              {item.automatico ? "antes da alteração" : item.origem === "windows" ? "cópia manual" : item.origem === "nuvem" ? "nuvem" : "cópia manual"}
+              {item.bytes ? ` · ${(item.bytes / 1024).toFixed(0)} KB` : ""}
+            </span>
+          </label>
+        ))}
+      </div>
+      <Button type="button" disabled={busy || !nome} onClick={() => void restaurar()}>
+        Restaurar esta data
+      </Button>
+    </div>
+  );
+}
+
+function TelaArquivos() {
   const fileRef = useRef<HTMLInputElement>(null);
   const cotahistRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("Ferramentas de arquivo e instalação. Não alteram a tela do dia a dia.");

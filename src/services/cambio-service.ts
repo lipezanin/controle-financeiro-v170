@@ -64,7 +64,7 @@ export async function atualizarDolar(): Promise<CotacaoDolar> {
      VALUES ('USD_BRL', ?, 'USD/BRL', ?)`,
     [ultima.venda, new Date().toISOString()],
   );
-  await salvarDb();
+  await salvarDb({ copia: false });
   return ultima;
 }
 
@@ -128,7 +128,7 @@ export async function dolarNaData(iso: string): Promise<CotacaoDolar | null> {
           [c.data, c.compra, c.venda, c.fonte],
         );
       }
-      await salvarDb();
+      await salvarDb({ copia: false });
       return serie[serie.length - 1];
     }
   } catch {

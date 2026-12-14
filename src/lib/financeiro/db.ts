@@ -559,9 +559,80 @@ export async function apagarArquivoLocal(): Promise<void> {
   );
 }
 
-/** Persiste o estado atual no IndexedDB e avisa as telas abertas. */
-export async function salvarDb(): Promise<void> {
+/** Cópia do arquivo que o motor está usando. Não grava nada no banco vivo. */
+export async function exportarArquivo(): Promise<Uint8Array> {
+  const db = await getDb();
+  return db.export();
+}
+
+/**
+ * Troca o arquivo do motor por outro SQLite já pronto.
+ * Não dispara sync. Quem chama precisa ter pausado o espelho antes.
+ */
+export async function substituirArquivo(bytes: Uint8Array): Promise<void> {
+  somenteCliente();
+  const marca = new TextDecoder().decode(bytes.slice(0, 15));
+  if (marca !== "SQLite format 3") throw new Error("O arquivo não é um banco do Controle Financeiro.");
+  if (instancia) {
+    try {
+      instancia.close();
+    } catch {
+      /* já fechado */
+    }
+  }
+  instancia = null;
+  iniciando = null;
+  await gravarArquivo(bytes);
+}
+
+/** Substitui o banco vivo por um arquivo vazio, mesmo se o IndexedDB recusar apagar o nome. */
+export async function esvaziarArquivoLocal(): Promise<void> {
+  somenteCliente();
+  if (instancia) {
+    try {
+      instancia.close();
+    } catch {
+      /* já fechado */
+    }
+  }
+  instancia = null;
+  iniciando = null;
+  const SQL = await criarEngine();
+  const vazio = new SQL.Database();
+  vazio.exec(schemaSql);
+  migrarSchema(vazio);
+  const bytes = vazio.export();
+  vazio.close();
+  await gravarArquivo(bytes);
+}
+
+let filaSalvar: Promise<void> = Promise.resolve();
+
+/**
+ * Grava o banco do motor. Antes disso, se `copia` não for false, guarda o arquivo
+ * que ainda está no disco — o estado anterior à alteração — fora do motor.
+ * Cotações e sync passam `{ copia: false }` para não empurrar esse histórico.
+ */
+export function salvarDb(opcoes?: { copia?: boolean }): Promise<void> {
+  const copia = opcoes?.copia !== false;
+  const tarefa = filaSalvar.then(() => persistir(copia));
+  filaSalvar = tarefa.catch(() => undefined);
+  return tarefa;
+}
+
+async function persistir(copia: boolean): Promise<void> {
   if (!instancia) return;
+  if (copia) {
+    try {
+      const anterior = await lerArquivoSalvo();
+      if (anterior && anterior.byteLength > 16) {
+        const { guardarCopiaAntes } = await import("@/services/backup-service");
+        await guardarCopiaAntes(anterior);
+      }
+    } catch {
+      /* a alteração segue; sem a cópia o arquivo anterior continua sendo o próprio motor */
+    }
+  }
   await gravarArquivo(instancia.export());
   void import("@/services/sync-service").then((m) => m.agendarFlushSync());
   if (typeof window === "undefined") return;

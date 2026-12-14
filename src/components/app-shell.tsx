@@ -196,7 +196,11 @@ const NAV: {
     hint: "Instalador e arquivos",
     icon: Wrench,
     to: "/manutencao",
-    filhos: [],
+    filhos: [
+      { label: "Resetar banco de dados", to: "/manutencao", search: { acao: "resetar" } },
+      { label: "Criar backup", to: "/manutencao", search: { acao: "backup" } },
+      { label: "Restaurar backup", to: "/manutencao", search: { acao: "restaurar" } },
+    ],
   },
   {
     label: "Configurações",

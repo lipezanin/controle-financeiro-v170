@@ -205,11 +205,11 @@ export async function cicloHistoricoNoturno(): Promise<string> {
   const nPtax = await preencherPtax("2020-01-01", hojeIso());
   const nSgs = await preencherSgs();
   const nTk = await preencherTickers();
-  await salvarDb();
+  await salvarDb({ copia: false });
   const db = await getDb();
   const iso = new Date().toISOString();
   executar(db, `INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('historico_noturno_em', ?)`, [iso]);
-  await salvarDb();
+  await salvarDb({ copia: false });
   return `histórico · PTAX ${nPtax} · índices ${nSgs} · cotações ${nTk}`;
 }
 

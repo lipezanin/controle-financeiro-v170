@@ -122,7 +122,7 @@ export async function importarCotahist(arquivo: File): Promise<{ gravados: numbe
   const db = await getDb();
   for (const c of lista) gravar(db, c);
   aplicarNasPosicoes(db);
-  await salvarDb();
+  await salvarDb({ copia: false });
   return { gravados: lista.length };
 }
 
@@ -229,7 +229,7 @@ export async function atualizarPosicoes(): Promise<{
 
   for (const c of obtidos.values()) gravar(db, c);
   aplicarNasPosicoes(db);
-  await salvarDb();
+  await salvarDb({ copia: false });
   return { ok: obtidos.size, falhas, fonte };
 }
 

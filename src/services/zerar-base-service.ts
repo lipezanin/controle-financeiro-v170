@@ -12,6 +12,13 @@ const VERSAO = "2.0.021";
 const FEITO = "cf-base-zerada";
 const NUVEM = "cf-nuvem-a-zerar";
 
+export function registrarResetManual(nuvemAindaPendente: boolean): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(FEITO, VERSAO);
+  if (nuvemAindaPendente) localStorage.setItem(NUVEM, "1");
+  else localStorage.removeItem(NUVEM);
+}
+
 export async function zerarBasesNaAbertura(): Promise<void> {
   if (typeof window === "undefined") return;
   const localPronto = localStorage.getItem(FEITO) === VERSAO;

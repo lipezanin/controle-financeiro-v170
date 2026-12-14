@@ -264,6 +264,65 @@ ipcMain.handle("cf-atualizar", async (_evt, url) => {
   return true;
 });
 
+function pastaBackups() {
+  return path.join(app.getPath("documents"), "Controle Financeiro", "Backups");
+}
+
+function nomeBackupValido(nome) {
+  return typeof nome === "string" && /^controle-financeiro-(auto-)?\d{4}-\d{2}-\d{2}-\d{6}(\d{3})?\.sqlite$/.test(nome);
+}
+
+function comoBuffer(bytes) {
+  if (Buffer.isBuffer(bytes)) return bytes;
+  if (bytes instanceof Uint8Array) return Buffer.from(bytes);
+  if (Array.isArray(bytes)) return Buffer.from(bytes);
+  if (bytes && bytes.type === "Buffer" && Array.isArray(bytes.data)) return Buffer.from(bytes.data);
+  throw new Error("Arquivo de backup vazio.");
+}
+
+ipcMain.handle("cf-backup-gravar", async (_evt, payload) => {
+  const nome = payload?.nome;
+  if (!nomeBackupValido(nome)) throw new Error("Nome de backup inválido.");
+  const buf = comoBuffer(payload.bytes);
+  if (buf.length < 16 || buf.subarray(0, 15).toString("utf8") !== "SQLite format 3") {
+    throw new Error("O arquivo não é um banco do Controle Financeiro.");
+  }
+  const dir = pastaBackups();
+  fs.mkdirSync(dir, { recursive: true });
+  const dest = path.join(dir, nome);
+  fs.writeFileSync(dest, buf);
+  return { caminho: dest, bytes: buf.length };
+});
+
+ipcMain.handle("cf-backup-listar", async () => {
+  const dir = pastaBackups();
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((nome) => nomeBackupValido(nome))
+    .map((nome) => {
+      const caminho = path.join(dir, nome);
+      const st = fs.statSync(caminho);
+      return { nome, bytes: st.size, caminho, mtime: st.mtime.toISOString() };
+    });
+});
+
+ipcMain.handle("cf-backup-ler", async (_evt, nome) => {
+  if (!nomeBackupValido(nome)) throw new Error("Nome de backup inválido.");
+  const dest = path.join(pastaBackups(), nome);
+  if (!fs.existsSync(dest)) throw new Error("Backup não encontrado na pasta de backups.");
+  return fs.readFileSync(dest);
+});
+
+ipcMain.handle("cf-backup-apagar", async (_evt, nome) => {
+  if (!nomeBackupValido(nome) || !String(nome).includes("-auto-")) {
+    throw new Error("Só as cópias automáticas antigas podem ser apagadas por aqui.");
+  }
+  const dest = path.join(pastaBackups(), nome);
+  if (fs.existsSync(dest)) fs.rmSync(dest, { force: true });
+  return true;
+});
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();

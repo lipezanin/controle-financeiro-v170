@@ -9,5 +9,9 @@ contextBridge.exposeInMainWorld("cfDesktop", {
   aplicarAtualizacao: (url) => ipcRenderer.invoke("cf-atualizar", url),
   baixarDelta: (url) => ipcRenderer.invoke("cf-baixar-delta", url),
   aplicarDelta: () => ipcRenderer.invoke("cf-aplicar-delta"),
+  gravarBackup: (nome, bytes) => ipcRenderer.invoke("cf-backup-gravar", { nome, bytes }),
+  listarBackups: () => ipcRenderer.invoke("cf-backup-listar"),
+  lerBackup: (nome) => ipcRenderer.invoke("cf-backup-ler", nome),
+  apagarBackupAuto: (nome) => ipcRenderer.invoke("cf-backup-apagar", nome),
 });
 

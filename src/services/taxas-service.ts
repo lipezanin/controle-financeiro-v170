@@ -71,7 +71,7 @@ export async function atualizarTaxas(): Promise<Indicador[]> {
       /* uma série fora do ar não apaga as outras */
     }
   }
-  await salvarDb();
+  await salvarDb({ copia: false });
   return saida;
 }
 

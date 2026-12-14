@@ -270,7 +270,7 @@ export function garantirEcossistema(db: Awaited<ReturnType<typeof getDb>>): bool
 
 export async function listarContas(): Promise<Conta[]> {
   const db = await getDb();
-  if (garantirEcossistema(db)) await salvarDb();
+  if (garantirEcossistema(db)) await salvarDb({ copia: false });
   return consultar(db, `SELECT * FROM contas ORDER BY instituicao, apelido`).map(linhaConta);
 }
 
