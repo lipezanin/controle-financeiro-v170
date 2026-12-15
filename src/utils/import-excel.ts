@@ -294,16 +294,13 @@ export async function importarSeed(): Promise<ResultadoImportacao> {
   return r;
 }
 
-/** Recarrega o seed quando o banco está vazio ou ainda está numa planilha anterior. */
+/**
+ * Não recarrega a planilha sozinho.
+ * Banco vazio, exclusão ou versão diferente da planilha ficam vazios.
+ * A planilha só volta se o usuário clicar em Manutenção → Recarregar planilha.
+ */
 export async function garantirImportacaoInicial(): Promise<boolean> {
-  const db = await getDb();
-  const n = Number(consultar(db, "SELECT COUNT(*) AS v FROM transacoes")[0]?.v ?? 0);
-  const ver = String(
-    consultar(db, "SELECT valor AS v FROM configuracoes WHERE chave = 'seed_versao'")[0]?.v ?? "",
-  );
-  if (n > 0 && ver === SEED_VERSAO) return false;
-  await importarSeed();
-  return true;
+  return false;
 }
 
 function cab(rec: Record<string, unknown>, ...nomes: string[]): unknown {
