@@ -32,7 +32,12 @@ const DEBITO = new Set([
   "Subscrição",
   "Saque",
   "Parcela Imóvel",
+  "Correção e juros",
   "ITBI / Cartório",
+  "Corretagem Imóvel",
+  "Imposto Imóvel",
+  "Reforma Imóvel",
+  "Manutenção Imóvel",
 ]);
 
 export function paraCentavos(valor: number | null | undefined): number {

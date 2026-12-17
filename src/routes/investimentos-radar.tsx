@@ -11,6 +11,7 @@ import {
   PRAZOS_GRAFICO,
   lerSinaisLocais,
   listarMonitorados,
+  precosMonitor,
   removerMonitor,
   salvarMonitor,
   serieMonitor,
@@ -115,6 +116,7 @@ function AbaCarteira() {
 
 function AbaMonitor() {
   const [lista, setLista] = useState<Monitorado[]>([]);
+  const [precos, setPrecos] = useState<Record<string, number>>({});
   const [ticker, setTicker] = useState("");
   const [categoria, setCategoria] = useState("Ações");
   const [compra, setCompra] = useState("");
@@ -136,6 +138,18 @@ function AbaMonitor() {
 
   const atual = lista.find((m) => m.ticker === sel) ?? null;
 
+  const lerPrecos = useCallback(async () => {
+    if (!lista.length) {
+      setPrecos({});
+      return;
+    }
+    setPrecos(await precosMonitor(lista));
+  }, [lista]);
+
+  useEffect(() => {
+    void lerPrecos().catch(() => setPrecos({}));
+  }, [lerPrecos]);
+
   const lerGrafico = useCallback(async () => {
     if (!atual) {
       setSerie([]);
@@ -149,10 +163,9 @@ function AbaMonitor() {
   }, [lerGrafico]);
 
   useMercadoAtualizado(() => {
+    void lerPrecos();
     void lerGrafico();
   });
-
-  const preco = serie.length ? serie[serie.length - 1].preco : null;
 
   async function incluir() {
     setErro(null);
@@ -212,8 +225,9 @@ function AbaMonitor() {
       {!lista.length ? <p className="text-sm text-muted">Nenhum ativo monitorado. Cadastre um ticker, por exemplo BBAS3.</p> : null}
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {lista.map((m) => {
-          const agora = m.ticker === sel ? preco : null;
-          const estado = m.ticker === sel ? situacao(m, agora) : "abra para atualizar";
+          const doGrafico = m.ticker === sel && serie.length ? serie[serie.length - 1].preco : null;
+          const agora = doGrafico ?? precos[m.ticker] ?? null;
+          const estado = situacao(m, agora);
           return (
             <button
               key={m.ticker}

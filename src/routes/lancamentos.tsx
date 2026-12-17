@@ -115,9 +115,6 @@ const PORTAS: { tipo: TipoAba | "cambio" | "fundo" | "transferencia" | "imovel" 
   { tipo: "cambio", titulo: "Câmbio", texto: "Compra de moeda que ainda não virou ativo.", to: "/cambio" },
   { tipo: "fundo", titulo: "Fundo de investimento", texto: "Aplicação, resgate e come-cotas.", to: "/fundos" },
   { tipo: "rf_int", titulo: "Renda fixa internacional", texto: "Bond ou Treasury.", to: "/lancar-rf-int" },
-  { tipo: "imovel", titulo: "Imóvel — aquisição", texto: "Parcela, compra, doação ou herança.", to: "/imoveis-aquisicao" },
-  { tipo: "custo", titulo: "Imóvel — imposto e corretagem", texto: "ITBI, cartório e corretagem entram no custo.", to: "/imoveis-custo" },
-  { tipo: "manutencao", titulo: "Imóvel — manutenção", texto: "Reforma e manutenção do imóvel.", to: "/imoveis-manutencao" },
 ];
 
 function PortaLancamento() {

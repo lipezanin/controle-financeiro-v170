@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CampoValor } from "@/components/campo-valor";
 import { SectionTitle } from "@/components/section-title";
 import { SelectCadastro } from "@/components/select-cadastro";
+import { SelectConta } from "@/components/select-conta";
 import { Button } from "@/components/ui/button";
 import { lancarVeiculo, listarVeiculos } from "@/services/veiculo-service";
 import { parseNumeroBR } from "@/utils/numeros-br";
@@ -22,6 +23,7 @@ function Pagina() {
   const [divida, setDivida] = useState("");
   const [classif, setClassif] = useState("");
   const [unico, setUnico] = useState(false);
+  const [contaId, setContaId] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -51,6 +53,7 @@ function Pagina() {
             divida: tipo === "Aquisição" ? parseNumeroBR(divida) : undefined,
             unicoBem: unico,
             classif,
+            contaId: contaId || undefined,
           })
             .then(() => {
               setMsg("Lançamento gravado. A quantidade do veículo continua 1 até a venda.");
@@ -61,12 +64,14 @@ function Pagina() {
       >
         <label className="text-xs text-muted sm:col-span-2">
           Veículo
-          <input className={campo} list="veiculos-nomes" value={nome} onChange={(e) => setNome(e.target.value)} required />
-          <datalist id="veiculos-nomes">
+          <select className={campo} value={nome} onChange={(e) => setNome(e.target.value)} required>
+            <option value="">{nomes.length ? "Selecionar…" : "Cadastre o veículo em Bens"}</option>
             {nomes.map((n) => (
-              <option key={n} value={n} />
+              <option key={n} value={n}>
+                {n}
+              </option>
             ))}
-          </datalist>
+          </select>
         </label>
         <label className="text-xs text-muted">
           Data
@@ -84,6 +89,10 @@ function Pagina() {
         <label className="text-xs text-muted">
           Valor
           <CampoValor value={valor} onChange={setValor} />
+        </label>
+        <label className="text-xs text-muted sm:col-span-2">
+          Conta
+          <SelectConta value={contaId} onChange={(id) => setContaId(id)} />
         </label>
         {tipo === "Aquisição" ? (
           <label className="text-xs text-muted">

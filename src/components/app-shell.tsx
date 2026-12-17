@@ -73,9 +73,6 @@ const NAV: {
       { label: "Câmbio", to: "/cambio" },
       { label: "Fundo de investimento", to: "/fundos" },
       { label: "Renda fixa internacional", to: "/lancar-rf-int" },
-      { label: "Imóvel — aquisição", to: "/imoveis-aquisicao" },
-      { label: "Imóvel — custo", to: "/imoveis-custo" },
-      { label: "Imóvel — manutenção", to: "/imoveis-manutencao" },
     ],
   },
   {
@@ -117,6 +114,13 @@ const NAV: {
       { label: "Títulos", to: "/renda-fixa-titulos" },
       { label: "Títulos internacionais", to: "/renda-fixa-internacional" },
     ],
+  },
+  {
+    label: "Bens",
+    hint: "Imóvel e veículo cadastrados uma vez",
+    icon: Building2,
+    to: "/bens",
+    filhos: [],
   },
   {
     label: "Imóveis",

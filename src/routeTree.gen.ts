@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BensRouteImport } from './routes/bens'
 import { Route as CaixaRouteImport } from './routes/caixa'
 import { Route as CambioRouteImport } from './routes/cambio'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
@@ -55,6 +56,11 @@ import { Route as VeiculosTransacoesRouteImport } from './routes/veiculos-transa
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BensRoute = BensRouteImport.update({
+  id: '/bens',
+  path: '/bens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CaixaRoute = CaixaRouteImport.update({
@@ -265,6 +271,7 @@ const VeiculosTransacoesRoute = VeiculosTransacoesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
@@ -309,6 +316,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
@@ -354,6 +362,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
@@ -488,6 +499,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
@@ -533,6 +545,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BensRoute: typeof BensRoute
   CaixaRoute: typeof CaixaRoute
   CambioRoute: typeof CambioRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
@@ -583,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bens': {
+      id: '/bens'
+      path: '/bens'
+      fullPath: '/bens'
+      preLoaderRoute: typeof BensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/caixa': {
@@ -877,6 +897,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BensRoute: BensRoute,
   CaixaRoute: CaixaRoute,
   CambioRoute: CambioRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,

@@ -4,6 +4,7 @@ import { CampoValor } from "@/components/campo-valor";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { usePeriodo } from "@/hooks/periodo-context";
+import { rotuloOrdem, useOrdenacao } from "@/hooks/use-ordenacao";
 import { formatBRL } from "@/lib/financeiro/format";
 import { CESTAS, NOME_CESTA, type Cesta } from "@/lib/financeiro/prejuizo";
 import { fichaPrejuizo, lerInformePrejuizo, salvarInformePrejuizo } from "@/services/prejuizo-service";
@@ -20,6 +21,17 @@ function Pagina() {
   const [linhas, setLinhas] = useState<LinhaPrejuizo[]>([]);
   const [informe, setInforme] = useState<Partial<Record<Cesta, string>>>({});
   const [msg, setMsg] = useState<string | null>(null);
+  const ordem = useOrdenacao<"cesta" | "mes" | "ganho" | "perda" | "comp" | "trib" | "saldo" | "sit">("mes");
+  const ordenadas = ordem.ordenar(linhas, (l, k) => {
+    if (k === "cesta") return NOME_CESTA[l.cesta];
+    if (k === "mes") return l.mes;
+    if (k === "ganho") return l.ganho;
+    if (k === "perda") return l.perda;
+    if (k === "comp") return l.compensado;
+    if (k === "trib") return l.tributavel;
+    if (k === "saldo") return l.saldoDepois;
+    return l.isento ? 1 : 0;
+  });
 
   const carregar = useCallback(() => {
     void fichaPrejuizo(ano, 20_000).then(setLinhas);
@@ -74,18 +86,18 @@ function Pagina() {
         <table className="zebra min-w-[860px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-              <th className="px-3 py-2.5">Cesta</th>
-              <th className="px-2 py-2.5">Mês</th>
-              <th className="px-2 py-2.5 text-right">Ganho</th>
-              <th className="px-2 py-2.5 text-right">Perda</th>
-              <th className="px-2 py-2.5 text-right">Compensado</th>
-              <th className="px-2 py-2.5 text-right">Tributável</th>
-              <th className="px-2 py-2.5 text-right">Saldo</th>
-              <th className="px-2 py-2.5">Situação</th>
+              <th className="px-3 py-2.5"><button type="button" onClick={() => ordem.toggle("cesta")}>Cesta{rotuloOrdem(ordem.chave === "cesta", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5"><button type="button" onClick={() => ordem.toggle("mes")}>Mês{rotuloOrdem(ordem.chave === "mes", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("ganho")}>Ganho{rotuloOrdem(ordem.chave === "ganho", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("perda")}>Perda{rotuloOrdem(ordem.chave === "perda", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("comp")}>Compensado{rotuloOrdem(ordem.chave === "comp", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("trib")}>Tributável{rotuloOrdem(ordem.chave === "trib", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordem.toggle("saldo")}>Saldo{rotuloOrdem(ordem.chave === "saldo", ordem.dir)}</button></th>
+              <th className="px-2 py-2.5"><button type="button" onClick={() => ordem.toggle("sit")}>Situação{rotuloOrdem(ordem.chave === "sit", ordem.dir)}</button></th>
             </tr>
           </thead>
           <tbody>
-            {linhas.map((l) => (
+            {ordenadas.map((l) => (
               <tr key={`${l.cesta}-${l.mes}`}>
                 <td className="px-3 py-2">{NOME_CESTA[l.cesta]}</td>
                 <td className="px-2 py-2">{l.mes}</td>

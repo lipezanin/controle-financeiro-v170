@@ -20,8 +20,17 @@ function num(v: unknown): number {
 }
 
 export async function listarNomesImoveis(): Promise<string[]> {
+  const db = await getDb();
+  const cadastrados = consultar(
+    db,
+    `SELECT nome FROM bens WHERE tipo = 'Imóvel' AND (deleted_at IS NULL OR TRIM(COALESCE(deleted_at,'')) = '') ORDER BY nome`,
+  ).map((r) => String(r.nome ?? "").trim()).filter(Boolean);
   const painel = await listarPainelImoveis();
-  return painel.map((p) => p.ticker);
+  const nomes = new Set(cadastrados.map((n) => n.toUpperCase()));
+  for (const p of painel) {
+    if (!nomes.has(p.ticker.toUpperCase())) cadastrados.push(p.ticker);
+  }
+  return cadastrados;
 }
 
 export async function listarPainelImoveis(): Promise<PainelImovel[]> {
@@ -74,6 +83,27 @@ export async function listarPainelImoveis(): Promise<PainelImovel[]> {
     else if (tipo === "Manutenção Imóvel") item.manutencao += valor;
     else if ((TIPOS_CUSTO_SEM_CAIXA as readonly string[]).includes(tipo)) item.doacaoHeranca += valor;
     else item.parcela += valor;
+  }
+  const cadastrados = consultar(
+    db,
+    `SELECT nome FROM bens WHERE tipo = 'Imóvel' AND (deleted_at IS NULL OR TRIM(COALESCE(deleted_at,'')) = '')`,
+  );
+  for (const r of cadastrados) {
+    const nome = String(r.nome ?? "").trim();
+    if (!nome || mapa.has(nome.toUpperCase())) continue;
+    mapa.set(nome.toUpperCase(), {
+      ticker: nome,
+      quantidade: 1,
+      custo: 0,
+      parcela: 0,
+      correcao: 0,
+      impostos: 0,
+      corretagem: 0,
+      reforma: 0,
+      manutencao: 0,
+      doacaoHeranca: 0,
+      ganhoRealizado: 0,
+    });
   }
   return [...mapa.values()].sort((a, b) => a.ticker.localeCompare(b.ticker, "pt-BR"));
 }

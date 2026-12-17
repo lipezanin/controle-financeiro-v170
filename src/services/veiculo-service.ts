@@ -92,6 +92,25 @@ export async function listarLancamentosVeiculo(): Promise<LancamentoVeiculo[]> {
     }));
 }
 
+export async function cadastrarVeiculo(nome: string, descricao?: string): Promise<void> {
+  const limpo = nome.trim();
+  if (!limpo) throw new Error("Informe o nome do veículo.");
+  const db = await getDb();
+  const existe = consultar(
+    db,
+    `SELECT id FROM veiculos WHERE lower(nome) = lower(?) AND (deleted_at IS NULL OR TRIM(deleted_at) = '')`,
+    [limpo],
+  )[0];
+  if (existe) throw new Error("Este veículo já está cadastrado.");
+  executar(
+    db,
+    `INSERT INTO veiculos (nome, descricao, data_aquisicao, status, divida, updated_at, sync_status)
+     VALUES (?, ?, '', 'Ativo', 0, ?, 'pending')`,
+    [limpo, descricao?.trim() || "", new Date().toISOString()],
+  );
+  await salvarDb();
+}
+
 export async function lancarVeiculo(input: {
   nome: string;
   data: string;
@@ -101,25 +120,19 @@ export async function lancarVeiculo(input: {
   divida?: number;
   unicoBem?: boolean;
   classif?: string;
+  contaId?: number;
 }): Promise<void> {
   const nome = input.nome.trim();
   if (!nome) throw new Error("Informe o veículo.");
   if (!input.data || input.valor <= 0) throw new Error("Informe a data e o valor.");
+  if (!input.contaId) throw new Error("Escolha a conta.");
   const db = await getDb();
   const agora = new Date().toISOString();
-  let row = consultar(db, `SELECT id FROM veiculos WHERE lower(nome) = lower(?) AND (deleted_at IS NULL OR TRIM(deleted_at) = '')`, [
+  const row = consultar(db, `SELECT id FROM veiculos WHERE lower(nome) = lower(?) AND (deleted_at IS NULL OR TRIM(deleted_at) = '')`, [
     nome,
   ])[0];
-  if (!row && input.tipo !== "Aquisição") throw new Error("Cadastre a aquisição deste veículo antes.");
-  if (!row) {
-    executar(
-      db,
-      `INSERT INTO veiculos (nome, descricao, data_aquisicao, status, divida, updated_at, sync_status)
-       VALUES (?, ?, ?, 'Ativo', ?, ?, 'pending')`,
-      [nome, input.descricao?.trim() || "", input.data, input.divida ?? 0, agora],
-    );
-    row = consultar(db, `SELECT last_insert_rowid() AS id`)[0];
-  } else if (input.divida != null) {
+  if (!row) throw new Error("Cadastre o veículo em Bens antes de lançar.");
+  if (input.divida != null) {
     executar(db, `UPDATE veiculos SET divida = ?, updated_at = ?, sync_status = 'pending' WHERE id = ?`, [
       input.divida,
       agora,
@@ -140,9 +153,9 @@ export async function lancarVeiculo(input: {
   executar(
     db,
     `INSERT INTO veiculos_lancamentos
-      (veiculo_id, data, tipo, valor, ganho, isento, classif_irpfm, descricao, updated_at, sync_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
-    [id, input.data, input.tipo, input.valor, ganho, isento, input.classif?.trim() || "", input.descricao?.trim() || "", agora],
+      (veiculo_id, data, tipo, valor, ganho, isento, classif_irpfm, descricao, conta_id, updated_at, sync_status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+    [id, input.data, input.tipo, input.valor, ganho, isento, input.classif?.trim() || "", input.descricao?.trim() || "", input.contaId, agora],
   );
   await salvarDb();
 }

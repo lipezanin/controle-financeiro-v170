@@ -205,6 +205,34 @@ export async function removerMonitor(ticker: string): Promise<void> {
   await salvarDb();
 }
 
+export async function precosMonitor(lista: Monitorado[]): Promise<Record<string, number>> {
+  const db = await getDb();
+  const out: Record<string, number> = {};
+  const faltam: Monitorado[] = [];
+  for (const m of lista) {
+    const row = consultar(db, `SELECT preco FROM cotacoes_ativos WHERE upper(ticker) = ?`, [m.ticker.toUpperCase()])[0];
+    const preco = Number(row?.preco);
+    if (preco > 0) out[m.ticker] = preco;
+    else faltam.push(m);
+  }
+  let cursor = 0;
+  async function worker() {
+    while (cursor < faltam.length) {
+      const m = faltam[cursor];
+      cursor += 1;
+      try {
+        const serie = await serieMonitor(m.ticker, m.categoria || "Ações", "30d");
+        const ultimo = serie.length ? serie[serie.length - 1].preco : 0;
+        if (ultimo > 0) out[m.ticker] = ultimo;
+      } catch {
+        /* um ticker sem cotação não esconde os outros */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, faltam.length) }, () => worker()));
+  return out;
+}
+
 export async function serieMonitor(
   ticker: string,
   categoria: string,

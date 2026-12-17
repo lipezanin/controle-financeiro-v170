@@ -45,7 +45,7 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
   const pisoPct = r ? Math.min(100, (r.baseComputavelAcum / r.isentoAte) * 100) : 0;
   const ordemOrigem = useOrdenacao<"data" | "origem" | "ativo" | "detalhe" | "valor">("data");
   const ordemMotor = useOrdenacao<"mes" | "dist" | "demais" | "gc" | "base" | "baseAcum" | "cred" | "credAcum" | "aliq" | "teo" | "escudo" | "teto">("mes");
-  const ordemDarf = useOrdenacao<"mes" | "gcN" | "vendas" | "isento" | "darf15" | "gcFii" | "darfFii" | "gcInt" | "gerado" | "pago" | "apagar" | "status">("mes");
+  const ordemDarf = useOrdenacao<"mes" | "gcN" | "vendas" | "isento" | "darf15" | "day" | "gcFii" | "darfFii" | "gcInt" | "veic" | "gerado" | "pago" | "apagar" | "status">("mes");
   const origens = ordemOrigem.ordenar(
     (r?.origens ?? []).filter((o) => mesOrigem === 0 || o.mes === mesOrigem),
     (o, k) => (k === "data" ? o.data : k === "origem" ? o.origem : k === "ativo" ? o.ativo : k === "detalhe" ? o.detalhe : o.valor),
@@ -70,9 +70,11 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
     if (k === "vendas") return l.vendasNacionais;
     if (k === "isento") return l.isento20k ? 1 : 0;
     if (k === "darf15") return l.darfNacional;
+    if (k === "day") return l.darfDay;
     if (k === "gcFii") return l.gcFii;
     if (k === "darfFii") return l.darfFii;
     if (k === "gcInt") return l.gcInternacional;
+    if (k === "veic") return l.darfVeiculo;
     if (k === "gerado") return l.darfGerado;
     if (k === "pago") return l.darfPago;
     if (k === "apagar") return l.aPagar;
@@ -332,11 +334,11 @@ export function TelaIrpf({ tela }: { tela: "motor" | "fiscal" | "relatorio" }) {
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("vendas")}>Vendas nac.{rotuloOrdem(ordemDarf.chave === "vendas", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5"><button type="button" onClick={() => ordemDarf.toggle("isento")}>Isento ≤20k?{rotuloOrdem(ordemDarf.chave === "isento", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("darf15")}>DARF 15%{rotuloOrdem(ordemDarf.chave === "darf15", ordemDarf.dir)}</button></th>
-              <th className="px-2 py-2.5 text-right">Day trade</th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("day")}>Day trade{rotuloOrdem(ordemDarf.chave === "day", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gcFii")}>GC FIIs{rotuloOrdem(ordemDarf.chave === "gcFii", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("darfFii")}>DARF FII{rotuloOrdem(ordemDarf.chave === "darfFii", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gcInt")}>GC intl{rotuloOrdem(ordemDarf.chave === "gcInt", ordemDarf.dir)}</button></th>
-              <th className="px-2 py-2.5 text-right">GCAP veículo</th>
+              <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("veic")}>GCAP veículo{rotuloOrdem(ordemDarf.chave === "veic", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("gerado")}>DARF gerado{rotuloOrdem(ordemDarf.chave === "gerado", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("pago")}>Pago{rotuloOrdem(ordemDarf.chave === "pago", ordemDarf.dir)}</button></th>
               <th className="px-2 py-2.5 text-right"><button type="button" onClick={() => ordemDarf.toggle("apagar")}>A pagar{rotuloOrdem(ordemDarf.chave === "apagar", ordemDarf.dir)}</button></th>

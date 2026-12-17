@@ -289,6 +289,7 @@ function migrarSchema(db: Database): void {
   `);
   garantirColuna(db, "transacoes", "conta_id", "INTEGER");
   garantirColuna(db, "transacoes", "conta_destino_id", "INTEGER");
+  garantirColuna(db, "transacoes", "bem_id", "INTEGER");
   garantirColuna(db, "rendimentos", "conta_id", "INTEGER");
   garantirColuna(db, "rendimentos", "classificacao_irpfm", "TEXT");
   garantirColuna(db, "despesas", "conta_id", "INTEGER");
@@ -456,6 +457,20 @@ function migrarSchema(db: Database): void {
   `);
   gatilho("veiculos", "id = NEW.id");
   gatilho("veiculos_lancamentos", "id = NEW.id");
+  garantirColuna(db, "veiculos_lancamentos", "conta_id", "INTEGER");
+  db.run(`
+    CREATE TABLE IF NOT EXISTS bens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tipo TEXT NOT NULL,
+      nome TEXT NOT NULL,
+      descricao TEXT,
+      status TEXT,
+      updated_at TEXT,
+      device_id TEXT,
+      sync_status TEXT,
+      deleted_at TEXT
+    )
+  `);
   db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '14')");
 }
 

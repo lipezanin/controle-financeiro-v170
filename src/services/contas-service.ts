@@ -460,6 +460,25 @@ function movimentosDaConta(db: Awaited<ReturnType<typeof getDb>>, conta: Conta, 
         origem: pago ? "Despesa paga" : "Despesa prevista",
       });
     }
+    const nomesVeiculo = new Map<number, string>();
+    for (const v of consultar(db, `SELECT * FROM veiculos`)) {
+      if (!viva(v)) continue;
+      nomesVeiculo.set(num(v.id), txt(v.nome));
+    }
+    for (const r of consultar(db, `SELECT * FROM veiculos_lancamentos`)) {
+      if (!viva(r) || num(r.conta_id) !== conta.id) continue;
+      const tipo = txt(r.tipo);
+      const sinal = tipo === "Venda" ? 1 : tipo === "Aquisição" || tipo === "Parcela" || tipo === "Acessório" ? -1 : 0;
+      if (!sinal) continue;
+      const data = txt(r.data).slice(0, 10);
+      movs.push({
+        data,
+        centavos: paraCentavos(num(r.valor)) * sinal,
+        futuro: data > hoje,
+        descricao: `${tipo} ${nomesVeiculo.get(num(r.veiculo_id)) ?? ""}`.trim(),
+        origem: "Veículo",
+      });
+    }
   }
 
   pernasCambio();

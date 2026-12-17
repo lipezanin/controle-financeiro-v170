@@ -46,17 +46,14 @@ function Cabecalho({
   setInstituicao,
   ticker,
   setTicker,
-  permitirNovo,
 }: {
   instituicao: string;
   setInstituicao: (v: string) => void;
   ticker: string;
   setTicker: (v: string) => void;
-  permitirNovo?: boolean;
 }) {
   const hoje = new Date().toISOString().slice(0, 10);
   const [nomes, setNomes] = useState<string[]>([]);
-  const [novo, setNovo] = useState(false);
   useEffect(() => {
     void listarNomesImoveis().then(setNomes).catch(() => setNomes([]));
   }, []);
@@ -68,37 +65,14 @@ function Cabecalho({
       </label>
       <label className="text-xs text-muted">
         Imóvel
-        {novo ? (
-          <input
-            className={campo}
-            value={ticker}
-            required
-            placeholder="Nome do imóvel novo"
-            onChange={(e) => setTicker(e.target.value)}
-          />
-        ) : (
-          <select
-            className={campo}
-            required
-            value={ticker}
-            onChange={(e) => {
-              if (e.target.value === "__novo__") {
-                setNovo(true);
-                setTicker("");
-                return;
-              }
-              setTicker(e.target.value);
-            }}
-          >
-            <option value="">Selecionar…</option>
-            {nomes.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-            {permitirNovo ? <option value="__novo__">Novo imóvel…</option> : null}
-          </select>
-        )}
+        <select className={campo} required value={ticker} onChange={(e) => setTicker(e.target.value)}>
+          <option value="">{nomes.length ? "Selecionar…" : "Cadastre o imóvel em Bens"}</option>
+          {nomes.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="text-xs text-muted">
         Instituição
@@ -178,7 +152,6 @@ export function FormAquisicaoImovel({ onOk }: { onOk?: () => void }) {
         setInstituicao={setInstituicao}
         ticker={ticker}
         setTicker={setTicker}
-        permitirNovo
       />
       <label className="text-xs text-muted">
         {modo === "parcela" ? "Valor da parcela (R$)" : "Valor (R$)"}

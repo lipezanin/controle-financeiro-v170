@@ -61,6 +61,7 @@ export function TelaInvestimentos({
   const [alvo, setAlvo] = useState("");
   const [alvosCarteira, setAlvosCarteira] = useState<Map<string, number>>(new Map());
   const ordemHist = useOrdenacao<"data" | "tipo" | "qtd" | "preco" | "valor">("data");
+  const ordemAloc = useOrdenacao<"cat" | "valor" | "agora" | "alvo" | "desvio">("cat");
 
   useEffect(() => {
     setAba(abaUrl);
@@ -379,11 +380,11 @@ export function TelaInvestimentos({
         <table className="zebra min-w-[720px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-              <th className="px-3 py-2">Categoria</th>
-              <th className="px-3 py-2 text-right">Valor</th>
-              <th className="px-3 py-2 text-right">Agora</th>
-              <th className="px-3 py-2 text-right">Alvo</th>
-              <th className="px-3 py-2">Desequilíbrio</th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemAloc.toggle("cat")}>Categoria{rotuloOrdem(ordemAloc.chave === "cat", ordemAloc.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("valor")}>Valor{rotuloOrdem(ordemAloc.chave === "valor", ordemAloc.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("agora")}>Agora{rotuloOrdem(ordemAloc.chave === "agora", ordemAloc.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("alvo")}>Alvo{rotuloOrdem(ordemAloc.chave === "alvo", ordemAloc.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemAloc.toggle("desvio")}>Desequilíbrio{rotuloOrdem(ordemAloc.chave === "desvio", ordemAloc.dir)}</button></th>
             </tr>
           </thead>
           <tbody>
@@ -394,7 +395,13 @@ export function TelaInvestimentos({
                 </td>
               </tr>
             ) : (
-              alocacao.linhas.map((l) => {
+              ordemAloc.ordenar(alocacao.linhas, (l, k) => {
+                if (k === "cat") return l.categoria;
+                if (k === "valor") return l.valor;
+                if (k === "agora") return l.atualPct;
+                if (k === "alvo") return l.alvoPct;
+                return l.atualPct - l.alvoPct;
+              }).map((l) => {
                 const desvio = l.atualPct - l.alvoPct;
                 const semAlvo = l.alvoPct <= 0;
                 return (

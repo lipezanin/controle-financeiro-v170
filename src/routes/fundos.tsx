@@ -7,6 +7,7 @@ import { SectionTitle } from "@/components/section-title";
 import { SelectConta } from "@/components/select-conta";
 import { Button } from "@/components/ui/button";
 import { formatBRL, formatData, formatQtd } from "@/lib/financeiro/format";
+import { rotuloOrdem, useOrdenacao } from "@/hooks/use-ordenacao";
 import {
   aplicarFundo,
   atualizarCotasCvm,
@@ -41,6 +42,28 @@ function Pagina() {
   const [msg, setMsg] = useState<string | null>(null);
   const [marcados, setMarcados] = useState<number[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const ordemFundo = useOrdenacao<"nome" | "cnpj" | "cotas" | "media" | "atual" | "data" | "custo" | "mercado" | "status">("nome");
+  const fundosOrd = ordemFundo.ordenar(fundos, (f, k) => {
+    if (k === "nome") return f.nome;
+    if (k === "cnpj") return f.cnpj;
+    if (k === "cotas") return f.cotas;
+    if (k === "media") return f.cotaMedia;
+    if (k === "atual") return f.cotaAtual;
+    if (k === "data") return f.dataCota;
+    if (k === "custo") return f.custo;
+    if (k === "mercado") return f.valorMercado;
+    return f.status;
+  });
+  const ordemMov = useOrdenacao<"data" | "tipo" | "cotas" | "cota" | "bruto" | "ir" | "liq">("data");
+  const movsOrd = ordemMov.ordenar(movs, (m, k) => {
+    if (k === "data") return m.data;
+    if (k === "tipo") return m.tipo;
+    if (k === "cotas") return m.cotas;
+    if (k === "cota") return m.cota;
+    if (k === "bruto") return m.valorBruto;
+    if (k === "ir") return m.ir;
+    return m.valorLiquido;
+  });
 
   const [nome, setNome] = useState("");
   const [cnpj, setCnpj] = useState("");
@@ -159,26 +182,26 @@ function Pagina() {
         <table className="zebra min-w-[760px] w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-              <th className="px-3 py-2">Fundo</th>
-              <th className="px-3 py-2">CNPJ</th>
-              <th className="px-3 py-2 text-right">Cotas</th>
-              <th className="px-3 py-2 text-right">Cota média</th>
-              <th className="px-3 py-2 text-right">Cota atual</th>
-              <th className="px-3 py-2">Data da cota</th>
-              <th className="px-3 py-2 text-right">Custo</th>
-              <th className="px-3 py-2 text-right">Mercado</th>
-              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemFundo.toggle("nome")}>Fundo{rotuloOrdem(ordemFundo.chave === "nome", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemFundo.toggle("cnpj")}>CNPJ{rotuloOrdem(ordemFundo.chave === "cnpj", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemFundo.toggle("cotas")}>Cotas{rotuloOrdem(ordemFundo.chave === "cotas", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemFundo.toggle("media")}>Cota média{rotuloOrdem(ordemFundo.chave === "media", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemFundo.toggle("atual")}>Cota atual{rotuloOrdem(ordemFundo.chave === "atual", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemFundo.toggle("data")}>Data da cota{rotuloOrdem(ordemFundo.chave === "data", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemFundo.toggle("custo")}>Custo{rotuloOrdem(ordemFundo.chave === "custo", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemFundo.toggle("mercado")}>Mercado{rotuloOrdem(ordemFundo.chave === "mercado", ordemFundo.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemFundo.toggle("status")}>Status{rotuloOrdem(ordemFundo.chave === "status", ordemFundo.dir)}</button></th>
             </tr>
           </thead>
           <tbody>
-            {fundos.length === 0 ? (
+            {fundosOrd.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-3 py-3 text-subtle">
                   Nenhum fundo lançado.
                 </td>
               </tr>
             ) : (
-              fundos.map((f) => (
+              fundosOrd.map((f) => (
                 <tr key={f.id} className={f.id === sel ? "bg-accent/10" : undefined} onClick={() => setSel(f.id)}>
                   <td className="px-3 py-2">
                     <button type="button" className="font-medium text-accent" onClick={() => setSel(f.id)}>
@@ -341,18 +364,18 @@ function Pagina() {
               <thead>
                 <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
                   <th className="px-3 py-2" />
-                  <th className="px-3 py-2">Data</th>
-                  <th className="px-3 py-2">Tipo</th>
-                  <th className="px-3 py-2 text-right">Cotas</th>
-                  <th className="px-3 py-2 text-right">Cota</th>
-                  <th className="px-3 py-2 text-right">Bruto</th>
-                  <th className="px-3 py-2 text-right">IR</th>
-                  <th className="px-3 py-2 text-right">Líquido</th>
+                  <th className="px-3 py-2"><button type="button" onClick={() => ordemMov.toggle("data")}>Data{rotuloOrdem(ordemMov.chave === "data", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2"><button type="button" onClick={() => ordemMov.toggle("tipo")}>Tipo{rotuloOrdem(ordemMov.chave === "tipo", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemMov.toggle("cotas")}>Cotas{rotuloOrdem(ordemMov.chave === "cotas", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemMov.toggle("cota")}>Cota{rotuloOrdem(ordemMov.chave === "cota", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemMov.toggle("bruto")}>Bruto{rotuloOrdem(ordemMov.chave === "bruto", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemMov.toggle("ir")}>IR{rotuloOrdem(ordemMov.chave === "ir", ordemMov.dir)}</button></th>
+                  <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemMov.toggle("liq")}>Líquido{rotuloOrdem(ordemMov.chave === "liq", ordemMov.dir)}</button></th>
                   <th className="px-3 py-2" />
                 </tr>
               </thead>
               <tbody>
-                {movs.map((m) => (
+                {movsOrd.map((m) => (
                   <tr key={m.id}>
                     <td className="px-3 py-2">
                       <input

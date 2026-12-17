@@ -41,8 +41,8 @@ function Pagina() {
         <KpiCard label="Saldo devedor" value={formatBRL(dividas)} hint="Dívidas e ônus. Não é custo." />
       </div>
       <div className="mb-4">
-        <Link to="/veiculos-lancamento" className="text-sm text-accent">
-          Lançar aquisição, parcela, acessório ou venda
+        <Link to="/bens" className="text-sm text-accent">
+          Cadastrar o veículo e lançar o custo dentro dele
         </Link>
       </div>
       <div className="flex flex-col gap-3">

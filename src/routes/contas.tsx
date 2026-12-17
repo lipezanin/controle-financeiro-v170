@@ -6,6 +6,7 @@ import { SelectCadastro } from "@/components/select-cadastro";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { useMercadoAtualizado } from "@/hooks/use-mercado-atualizado";
+import { rotuloOrdem, useOrdenacao } from "@/hooks/use-ordenacao";
 import { formatBRL, formatData } from "@/lib/financeiro/format";
 import { paraCentavos } from "@/lib/financeiro/contas-saldo";
 import {
@@ -73,15 +74,16 @@ function Visao() {
   }, [carregar]);
   useMercadoAtualizado(carregar);
 
-  const grupos = useMemo(() => {
-    const map = new Map<string, ResumoConta[]>();
-    for (const l of linhas) {
-      const arr = map.get(l.instituicao) ?? [];
-      arr.push(l);
-      map.set(l.instituicao, arr);
-    }
-    return [...map.entries()];
-  }, [linhas]);
+  const ordem = useOrdenacao<"conta" | "tipo" | "praca" | "moeda" | "inst" | "atual" | "previsto">("conta");
+  const ordenadas = ordem.ordenar(linhas, (l, k) => {
+    if (k === "conta") return l.apelido;
+    if (k === "tipo") return l.tipo;
+    if (k === "praca") return l.praca;
+    if (k === "moeda") return l.moeda;
+    if (k === "inst") return l.instituicao;
+    if (k === "atual") return l.atual;
+    return l.previsto;
+  });
 
   const totais = useMemo(() => {
     const map = new Map<string, { atual: number; previsto: number }>();
@@ -203,42 +205,41 @@ function Visao() {
           <Button type="button">Nova conta</Button>
         </Link>
       </div>
-      {grupos.map(([instituicao, contas]) => (
-        <section key={instituicao} className="mb-6">
-          <h2 className="mb-2 text-sm font-medium text-fg">{instituicao}</h2>
-          <div className="overflow-hidden rounded-[16px] border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface-2 text-[11px] uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-3 py-2">Conta</th>
-                  <th className="px-3 py-2">Tipo</th>
-                  <th className="px-3 py-2">Praça</th>
-                  <th className="px-3 py-2">Moeda</th>
-                  <th className="px-3 py-2 text-right">Saldo atual</th>
-                  <th className="px-3 py-2 text-right">Previsto</th>
+      {ordenadas.length ? (
+        <div className="overflow-hidden rounded-[16px] border border-border">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-surface-2 text-[11px] uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("conta")}>Conta{rotuloOrdem(ordem.chave === "conta", ordem.dir)}</button></th>
+                <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("inst")}>Instituição{rotuloOrdem(ordem.chave === "inst", ordem.dir)}</button></th>
+                <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("tipo")}>Tipo{rotuloOrdem(ordem.chave === "tipo", ordem.dir)}</button></th>
+                <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("praca")}>Praça{rotuloOrdem(ordem.chave === "praca", ordem.dir)}</button></th>
+                <th className="px-3 py-2"><button type="button" onClick={() => ordem.toggle("moeda")}>Moeda{rotuloOrdem(ordem.chave === "moeda", ordem.dir)}</button></th>
+                <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordem.toggle("atual")}>Saldo atual{rotuloOrdem(ordem.chave === "atual", ordem.dir)}</button></th>
+                <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordem.toggle("previsto")}>Previsto{rotuloOrdem(ordem.chave === "previsto", ordem.dir)}</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              {ordenadas.map((c) => (
+                <tr key={c.id} className="border-t border-border">
+                  <td className="px-3 py-2">
+                    <Link to="/contas" search={{ aba: "detalhe", id: c.id }} className="text-accent">
+                      {c.apelido}
+                    </Link>
+                    {c.status === "arquivada" ? <span className="ml-2 text-[11px] text-subtle">arquivada</span> : null}
+                  </td>
+                  <td className="px-3 py-2">{c.instituicao}</td>
+                  <td className="px-3 py-2">{c.tipo === "BANCARIA" ? "Bancária" : "Corretora"}</td>
+                  <td className="px-3 py-2">{c.praca}</td>
+                  <td className="px-3 py-2">{c.moeda}</td>
+                  <td className="px-3 py-2 text-right font-mono">{dinheiro(c.atual, c.moeda)}</td>
+                  <td className={"px-3 py-2 text-right font-mono " + (c.previsto < 0 ? "text-loss" : "")}>{dinheiro(c.previsto, c.moeda)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {contas.map((c) => (
-                  <tr key={c.id} className="border-t border-border">
-                    <td className="px-3 py-2">
-                      <Link to="/contas" search={{ aba: "detalhe", id: c.id }} className="text-accent">
-                        {c.apelido}
-                      </Link>
-                      {c.status === "arquivada" ? <span className="ml-2 text-[11px] text-subtle">arquivada</span> : null}
-                    </td>
-                    <td className="px-3 py-2">{c.tipo === "BANCARIA" ? "Bancária" : "Corretora"}</td>
-                    <td className="px-3 py-2">{c.praca}</td>
-                    <td className="px-3 py-2">{c.moeda}</td>
-                    <td className="px-3 py-2 text-right font-mono">{dinheiro(c.atual, c.moeda)}</td>
-                    <td className={"px-3 py-2 text-right font-mono " + (c.previsto < 0 ? "text-loss" : "")}>{dinheiro(c.previsto, c.moeda)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ))}
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       {!linhas.length ? <p className="text-sm text-subtle">Nenhuma conta neste filtro.</p> : null}
     </div>
   );
@@ -339,6 +340,7 @@ function FormConta({ id }: { id: number }) {
 }
 
 function Detalhe({ id }: { id: number }) {
+  const ordemExt = useOrdenacao<"data" | "origem" | "desc" | "valor" | "saldo">("data");
   const [dados, setDados] = useState<Awaited<ReturnType<typeof detalharConta>>>(null);
   const [corte, setCorte] = useState<"tudo" | "90" | "ano">("tudo");
   const [erro, setErro] = useState<string | null>(null);
@@ -368,6 +370,13 @@ function Detalhe({ id }: { id: number }) {
         ? `${hoje.getFullYear()}-01-01`
         : "0000-01-01";
   const linhas = saldo.extrato.filter((l) => l.data >= limite);
+  const extrato = ordemExt.ordenar(linhas, (l, k) => {
+    if (k === "data") return l.data;
+    if (k === "origem") return l.origem;
+    if (k === "desc") return l.descricao;
+    if (k === "valor") return l.centavos;
+    return l.saldo;
+  });
   const pontos = saldo.historico.filter((p) => p.data >= limite);
   const max = Math.max(1, ...pontos.map((p) => Math.abs(p.centavos)));
 
@@ -422,15 +431,15 @@ function Detalhe({ id }: { id: number }) {
         <table className="w-full text-left text-sm">
           <thead className="bg-surface-2 text-[11px] uppercase text-muted">
             <tr>
-              <th className="px-3 py-2">Data</th>
-              <th className="px-3 py-2">Origem</th>
-              <th className="px-3 py-2">Descrição</th>
-              <th className="px-3 py-2 text-right">Valor</th>
-              <th className="px-3 py-2 text-right">Saldo</th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemExt.toggle("data")}>Data{rotuloOrdem(ordemExt.chave === "data", ordemExt.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemExt.toggle("origem")}>Origem{rotuloOrdem(ordemExt.chave === "origem", ordemExt.dir)}</button></th>
+              <th className="px-3 py-2"><button type="button" onClick={() => ordemExt.toggle("desc")}>Descrição{rotuloOrdem(ordemExt.chave === "desc", ordemExt.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemExt.toggle("valor")}>Valor{rotuloOrdem(ordemExt.chave === "valor", ordemExt.dir)}</button></th>
+              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemExt.toggle("saldo")}>Saldo{rotuloOrdem(ordemExt.chave === "saldo", ordemExt.dir)}</button></th>
             </tr>
           </thead>
           <tbody>
-            {linhas.map((l, i) => (
+            {extrato.map((l, i) => (
               <tr key={i} className={"border-t border-border " + (l.futuro ? "text-subtle" : "")}>
                 <td className="px-3 py-2">{formatData(l.data)}{l.futuro ? " · previsto" : ""}</td>
                 <td className="px-3 py-2">{l.origem}</td>

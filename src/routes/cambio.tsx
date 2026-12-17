@@ -41,7 +41,7 @@ function Pagina() {
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [marcados, setMarcados] = useState<number[]>([]);
-  const ordem = useOrdenacao<"data" | "tipo" | "qtd" | "custo" | "cotacao">("data");
+  const ordem = useOrdenacao<"data" | "tipo" | "qtd" | "custo" | "cotacao" | "desc">("data");
 
   const carregar = useCallback(async () => {
     const [s, rows, lista] = await Promise.all([saldoCambio("USD"), listarCambio("USD"), listarContas()]);
@@ -61,6 +61,7 @@ function Pagina() {
     if (k === "tipo") return m.tipo;
     if (k === "qtd") return m.quantidade;
     if (k === "custo") return m.custoBrl;
+    if (k === "desc") return m.descricao ?? "";
     return m.cotacao;
   });
 
@@ -239,7 +240,11 @@ function Pagina() {
                   </button>
                 </th>
               ))}
-              <th className="px-2 py-2">Descrição</th>
+              <th className="px-2 py-2">
+                <button type="button" onClick={() => ordem.toggle("desc")}>
+                  Descrição{rotuloOrdem(ordem.chave === "desc", ordem.dir)}
+                </button>
+              </th>
               <th className="px-2 py-2" />
             </tr>
           </thead>

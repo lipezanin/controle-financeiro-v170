@@ -4,7 +4,7 @@
  */
 
 import { consultar, executar, getDb, salvarDb, apagarComTombstone } from "@/lib/financeiro/db";
-import { CATEGORIA_IMOVEL, ehImovel, ehSaidaImovel } from "@/lib/financeiro/imovel";
+import { CATEGORIA_IMOVEL, ehImovel, ehSaidaImovel, entraNoCustoImovel } from "@/lib/financeiro/imovel";
 import { reconstruirPosicoes } from "@/utils/import-excel";
 import { parseNumeroBR } from "@/utils/numeros-br";
 import { computavelParaGravar } from "@/services/irpf-service";
@@ -48,6 +48,7 @@ export type TxInput = {
   iofBrl?: number | string;
   spreadBrl?: number | string;
   contaId?: number;
+  bemId?: number;
   _adiar?: boolean;
 };
 
@@ -87,8 +88,10 @@ async function lancarAplicacaoRfNacional(input: TxInput): Promise<void> {
 
 export async function lancarTransacao(input: TxInput): Promise<number> {
   const db = await getDb();
-  const ticker = input.ticker.trim().toUpperCase();
+  const tickerInformado = input.ticker.trim();
   const imovel = ehImovel(input.categoria);
+  const ticker = imovel ? tickerInformado : tickerInformado.toUpperCase();
+  const tickerChave = ticker.toUpperCase();
   if (!imovel && ehRendaFixa(input.categoria)) {
     await lancarAplicacaoRfNacional(input);
     return 0;
@@ -107,7 +110,7 @@ export async function lancarTransacao(input: TxInput): Promise<number> {
      FROM transacoes
      WHERE UPPER(ticker) = ? AND (categoria = ? OR (? = 'Imóveis' AND categoria = 'Imóvel'))
      ORDER BY id DESC LIMIT 1`,
-    [ticker, categoria],
+    [tickerChave, categoria],
   )[0];
   const qtdAnt = num(last?.qtd);
   const custoAnt = num(last?.custo);
@@ -122,10 +125,13 @@ export async function lancarTransacao(input: TxInput): Promise<number> {
   const fx = parseNumeroBR(input.cotacaoEfetiva ?? 0);
   const ptax = parseNumeroBR(input.cotacaoPtax ?? 0);
   const qtdNova = imovel ? (saidaImovel ? 0 : 1) : compra ? qtdAnt + qtd : venda ? qtdAnt - qtd : qtdAnt;
+  const somaNoCusto = !imovel || entraNoCustoImovel(tipo);
   const custoNovo = imovel
     ? saidaImovel
       ? 0
-      : custoAnt + valorCusto
+      : somaNoCusto
+        ? custoAnt + valorCusto
+        : custoAnt
     : compra
       ? custoAnt + valorCusto
       : venda && qtdAnt
@@ -159,7 +165,7 @@ export async function lancarTransacao(input: TxInput): Promise<number> {
        AND ABS(ROUND(COALESCE(valor_brl,0),2) - ROUND(?,2)) < 0.02
        AND COALESCE(nota,'') = ?
      LIMIT 1`,
-    [input.data, tipo, ticker, valorGravado, notaGravada],
+    [input.data, tipo, tickerChave, valorGravado, notaGravada],
   );
   if (igual.length) {
     throw new Error("Já existe um lançamento igual nesta data, com o mesmo tipo, ativo e valor.");
@@ -172,8 +178,8 @@ export async function lancarTransacao(input: TxInput): Promise<number> {
         qtd_anterior, custo_ant_brl, qtd_acumulada, custo_acum_brl, preco_medio_brl, ganho_capital_brl,
         ganho_capital_orig, ganho_cambial,
         valor_usd, cotacao_efetiva, cotacao_ptax, iof_brl, spread_brl,
-        custo_acum_usd, preco_medio_usd, conta_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        custo_acum_usd, preco_medio_usd, conta_id, bem_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       input.data,
       tipo,
@@ -203,6 +209,7 @@ export async function lancarTransacao(input: TxInput): Promise<number> {
       custoUsdNovo || null,
       pmUsd,
       input.contaId || null,
+      input.bemId || null,
     ],
   );
   if (imovel && saidaImovel) {

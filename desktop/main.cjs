@@ -216,41 +216,86 @@ ipcMain.handle("cf-baixar-delta", async (_evt, url) => {
   return true;
 });
 
+function pararServidor() {
+  if (filho && !filho.killed) {
+    try {
+      filho.kill();
+    } catch {
+      /* o processo do servidor já tinha saído */
+    }
+  }
+  filho = null;
+}
+
+function aspasPs(valor) {
+  return `'${String(valor).replaceAll("'", "''")}'`;
+}
+
+function extrairZip(zip, stage) {
+  fs.rmSync(stage, { recursive: true, force: true });
+  fs.mkdirSync(stage, { recursive: true });
+  return new Promise((resolve, reject) => {
+    const ps = spawn(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        `Expand-Archive -LiteralPath ${aspasPs(zip)} -DestinationPath ${aspasPs(stage)} -Force`,
+      ],
+      { windowsHide: true },
+    );
+    ps.on("error", reject);
+    ps.on("exit", (code) => (code === 0 ? resolve() : reject(new Error("Não foi possível abrir o pacote de atualização."))));
+  });
+}
+
+function copiarAtualizacao(stage, dest) {
+  fs.cpSync(stage, dest, { recursive: true, force: true });
+}
+
+function elevarCopia(stage, dest) {
+  const script = path.join(app.getPath("temp"), "cf-aplicar-delta.ps1");
+  fs.writeFileSync(
+    script,
+    `$ErrorActionPreference = 'Stop'\nCopy-Item -Path (Join-Path ${aspasPs(stage)} '*') -Destination ${aspasPs(dest)} -Recurse -Force\n`,
+    "utf8",
+  );
+  return new Promise((resolve, reject) => {
+    const elev = spawn(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        `Start-Process -FilePath powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',${JSON.stringify(script)}`,
+      ],
+      { windowsHide: true },
+    );
+    elev.on("error", reject);
+    elev.on("exit", (code) =>
+      code === 0 ? resolve() : reject(new Error("O Windows não autorizou gravar na pasta do aplicativo.")),
+    );
+  });
+}
+
 ipcMain.handle("cf-aplicar-delta", async () => {
   const zip = deltaZip();
   if (!fs.existsSync(zip)) throw new Error("A atualização ainda não foi baixada.");
-  const dest = path.dirname(process.execPath);
-  const script = path.join(app.getPath("temp"), "cf-aplicar-delta.ps1");
   const stage = path.join(app.getPath("temp"), "cf-delta-stage");
-  const ps = `
-$ErrorActionPreference = 'Stop'
-$zip = ${JSON.stringify(zip)}
-$stage = ${JSON.stringify(stage)}
-$dest = ${JSON.stringify(dest)}
-for ($i = 0; $i -lt 40; $i++) {
-  if (-not (Get-Process -Name 'ControleFinanceiro' -ErrorAction SilentlyContinue)) { break }
-  Start-Sleep -Seconds 1
-}
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Path $stage | Out-Null
-Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
-Copy-Item -Path (Join-Path $stage '*') -Destination $dest -Recurse -Force
-Start-Process -FilePath (Join-Path $dest 'ControleFinanceiro.exe')
-`;
-  fs.writeFileSync(script, ps, "utf8");
-  const elev = spawn(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-Command",
-      `Start-Process -FilePath powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',${JSON.stringify(script)}`,
-    ],
-    { detached: true, stdio: "ignore" },
-  );
-  elev.unref();
-  setTimeout(() => app.quit(), 600);
+  const dest = path.dirname(process.execPath);
+  await extrairZip(zip, stage);
+  pararServidor();
+  try {
+    copiarAtualizacao(stage, dest);
+  } catch {
+    await elevarCopia(stage, dest);
+  }
+  subirServidor();
+  await esperarServidor();
+  if (janela && !janela.isDestroyed()) janela.webContents.reloadIgnoringCache();
   return true;
 });
 

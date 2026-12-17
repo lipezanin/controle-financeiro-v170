@@ -1,7 +1,7 @@
 /**
  * Checa a última versão no GitHub (via /api/latest, que lê latest.json da Release).
- * Não instala sozinho: o usuário confirma. No desktop, o processo principal baixa
- * o Setup para %TEMP% e executa com /S (NSIS silencioso).
+ * Um clique confirma. Se existir pacote parcial, o app troca só os arquivos
+ * novos e recarrega, sem o instalador. O Setup completo só entra quando não há pacote parcial.
  */
 
 import { APP_VERSAO } from "@/lib/app-version";
@@ -29,7 +29,9 @@ type Desktop = {
 function versaoDesteApp(): string {
   if (typeof window === "undefined") return APP_VERSAO;
   const desktop = (window as unknown as { cfDesktop?: { versao?: string } }).cfDesktop;
-  return desktop?.versao || APP_VERSAO;
+  const embutida = desktop?.versao || "";
+  if (!embutida) return APP_VERSAO;
+  return versaoMaior(APP_VERSAO, embutida) ? APP_VERSAO : embutida;
 }
 
 const DISMISS_KEY = "cf-update-dismiss";
@@ -46,6 +48,18 @@ let status: StatusUpdate = {
 const ouvintes = new Set<(s: StatusUpdate) => void>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let iniciado = false;
+let downloadDelta: Promise<void> | null = null;
+
+function garantirDelta(url: string, desktop: Desktop): Promise<void> {
+  if (!desktop.baixarDelta) return Promise.reject(new Error("Este aplicativo não recebe atualização parcial."));
+  if (!downloadDelta) {
+    const baixar = desktop.baixarDelta;
+    downloadDelta = baixar(url).then(() => undefined).finally(() => {
+      downloadDelta = null;
+    });
+  }
+  return downloadDelta;
+}
 
 export function onStatusUpdate(fn: (s: StatusUpdate) => void): () => void {
   ouvintes.add(fn);
@@ -145,12 +159,11 @@ export async function checarUpdate(): Promise<StatusUpdate> {
       if (desktop?.ativo && desktop.baixarDelta) {
         const versao = ultima.version;
         const deltaUrl = ultima.delta.url;
-        void desktop
-          .baixarDelta(deltaUrl)
+        void garantirDelta(deltaUrl, desktop)
           .then(() => {
             emitir({
               estado: "pronto",
-              detalhe: `Atualização ${versao} pronta. Reinicie para aplicar só os arquivos novos.`,
+              detalhe: `Atualização ${versao} pronta. Um clique troca só os arquivos novos, sem o instalador.`,
             });
           })
           .catch((e: unknown) => {
@@ -195,12 +208,17 @@ export async function instalarVersao(urlInformada?: string | null): Promise<void
   emitir({ estado: "baixando", detalhe: "Instalador iniciado. O aplicativo vai fechar para concluir." });
 }
 
-/** Confirmação do usuário. Não abre o navegador: ou aplica o pacote pequeno, ou baixa o instalador. */
+/** Um clique. Se houver pacote parcial, troca os arquivos e recarrega. O instalador completo só entra se não existir pacote parcial. */
 export async function confirmarAtualizacao(): Promise<void> {
   const desktop = desktopAtual();
-  if (desktop?.aplicarDelta && status.estado === "pronto") {
-    emitir({ estado: "baixando", detalhe: "Aplicando arquivos e reiniciando…" });
+  if (desktop?.aplicarDelta && status.deltaUrl) {
+    if (status.estado !== "pronto") {
+      emitir({ estado: "baixando", detalhe: "Baixando só os arquivos que mudaram…" });
+      await garantirDelta(status.deltaUrl, desktop);
+    }
+    emitir({ estado: "baixando", detalhe: "Trocando os arquivos e recarregando…" });
     await desktop.aplicarDelta();
+    emitir({ estado: "atualizado", detalhe: "Arquivos novos carregados." });
     return;
   }
   await instalarVersao(status.url);
