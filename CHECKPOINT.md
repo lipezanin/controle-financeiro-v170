@@ -14,7 +14,17 @@ Versão publicada nesta etapa: 2.0.026. Tag: v2.0.026.
 - Reset, backup e restaurar passaram para Configurações.
 - A coluna `valor` de `bens` entra no envio. O SQL está em `supabase/espelho-bens.sql`.
 
+## CHECKPOINT 2026-12-22 — 2.0.027
+
+Versão publicada nesta etapa: 2.0.027. Tag: v2.0.027.
+
+## Feito agora
+
+- A coluna `valor` existe em `public.bens` no Supabase. O contrato social da empresa sobe no espelho.
+- Na primeira abertura desta versão, os bens locais voltam a `pending` e são enviados de novo, já com `valor`.
+
 ## CHECKPOINT 2026-12-18 — login da porta
+
 
 A primeira tela usa o mesmo `LoginSupabase` do canto inferior esquerdo: Entrar, Criar e a mesma sessão. Não há segundo formulário. Sem essa sessão, o aplicativo não monta. Sair do espelho volta para a porta.
 
