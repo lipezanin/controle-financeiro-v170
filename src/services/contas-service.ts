@@ -275,16 +275,15 @@ export async function listarContas(): Promise<Conta[]> {
 }
 
 export async function salvarConta(input: Omit<Conta, "id"> & { id?: number }): Promise<number> {
-  if (!input.apelido.trim()) throw new Error("Informe o apelido da conta.");
-  if (!input.instituicao.trim()) throw new Error("Escolha a instituição.");
+  if (!input.apelido.trim() && !input.instituicao.trim()) throw new Error("Informe o nome da conta.");
+  const instituicao = input.instituicao.trim() || input.apelido.trim();
+  const apelido = input.apelido.trim() || instituicao;
   if (!input.dataSaldoInicial) throw new Error("Informe a data do saldo inicial.");
   const db = await getDb();
-  executar(db, `INSERT OR IGNORE INTO cad_instituicao (nome, ordem, ativo) VALUES (?, 50, 1)`, [
-    input.instituicao.trim(),
-  ]);
+  executar(db, `INSERT OR IGNORE INTO cad_instituicao (nome, ordem, ativo) VALUES (?, 50, 1)`, [instituicao]);
   const vals = [
-    input.apelido.trim(),
-    input.instituicao.trim(),
+    apelido,
+    instituicao,
     input.tipo,
     input.praca,
     input.moeda || "BRL",

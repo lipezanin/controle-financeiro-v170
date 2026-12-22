@@ -22,7 +22,6 @@ import {
 import { evolucaoYoc, type PontoYoc } from "@/services/rentabilidade-service";
 import { serieCotacao, cicloHistoricoNoturno, type PontoHistorico } from "@/services/historico-mercado-service";
 import { lerSinal, salvarAlvoVenda, type SinalAtivo } from "@/services/sinal-mercado-service";
-import { lerAlvosAlocacao, montarAlocacao, salvarAlvoAlocacao } from "@/services/alocacao-service";
 import { CampoValor } from "@/components/campo-valor";
 import { parseNumeroBR } from "@/utils/numeros-br";
 
@@ -59,9 +58,7 @@ export function TelaInvestimentos({
   const [erroLista, setErroLista] = useState<string | null>(null);
   const [sinalAtivo, setSinalAtivo] = useState<SinalAtivo | null>(null);
   const [alvo, setAlvo] = useState("");
-  const [alvosCarteira, setAlvosCarteira] = useState<Map<string, number>>(new Map());
   const ordemHist = useOrdenacao<"data" | "tipo" | "qtd" | "preco" | "valor">("data");
-  const ordemAloc = useOrdenacao<"cat" | "valor" | "agora" | "alvo" | "desvio">("cat");
 
   useEffect(() => {
     setAba(abaUrl);
@@ -81,10 +78,6 @@ export function TelaInvestimentos({
   useEffect(() => {
     recarregarLista();
   }, [recarregarLista]);
-
-  useEffect(() => {
-    void lerAlvosAlocacao().then(setAlvosCarteira);
-  }, []);
 
   const atualizar = useCallback(async (t: string) => {
     setTicker(t);
@@ -122,10 +115,6 @@ export function TelaInvestimentos({
     [grupos],
   );
   const bolsa = (grupos ?? []).filter((g) => g.grupo !== "Imóveis");
-  const alocacao = useMemo(
-    () => montarAlocacao(carteira?.variacaoGrupos ?? [], alvosCarteira),
-    [carteira, alvosCarteira],
-  );
   const totBolsa = bolsa.reduce(
     (s, g) => {
       for (const p of g.posicoes) {
@@ -370,89 +359,6 @@ export function TelaInvestimentos({
 
       {abaUrl !== "historico" ? (
       <>
-      <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-        Balanceamento da carteira
-      </p>
-      <p className="mb-3 text-xs text-muted">
-        Os 100% são só a carteira de investimentos, a mercado, sem imóveis. O alvo é o percentual que cada categoria deve ocupar. O desvio atualiza quando a carteira muda.
-      </p>
-      <div className="mb-8 overflow-x-auto rounded-[16px] border border-border">
-        <table className="zebra min-w-[720px] w-full border-collapse text-left text-xs">
-          <thead>
-            <tr className="bg-surface-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-              <th className="px-3 py-2"><button type="button" onClick={() => ordemAloc.toggle("cat")}>Categoria{rotuloOrdem(ordemAloc.chave === "cat", ordemAloc.dir)}</button></th>
-              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("valor")}>Valor{rotuloOrdem(ordemAloc.chave === "valor", ordemAloc.dir)}</button></th>
-              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("agora")}>Agora{rotuloOrdem(ordemAloc.chave === "agora", ordemAloc.dir)}</button></th>
-              <th className="px-3 py-2 text-right"><button type="button" onClick={() => ordemAloc.toggle("alvo")}>Alvo{rotuloOrdem(ordemAloc.chave === "alvo", ordemAloc.dir)}</button></th>
-              <th className="px-3 py-2"><button type="button" onClick={() => ordemAloc.toggle("desvio")}>Desequilíbrio{rotuloOrdem(ordemAloc.chave === "desvio", ordemAloc.dir)}</button></th>
-            </tr>
-          </thead>
-          <tbody>
-            {alocacao.linhas.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-3 py-3 text-subtle">
-                  Sem posição de investimento para balancear.
-                </td>
-              </tr>
-            ) : (
-              ordemAloc.ordenar(alocacao.linhas, (l, k) => {
-                if (k === "cat") return l.categoria;
-                if (k === "valor") return l.valor;
-                if (k === "agora") return l.atualPct;
-                if (k === "alvo") return l.alvoPct;
-                return l.atualPct - l.alvoPct;
-              }).map((l) => {
-                const desvio = l.atualPct - l.alvoPct;
-                const semAlvo = l.alvoPct <= 0;
-                return (
-                  <tr key={l.categoria}>
-                    <td className="px-3 py-2 font-medium">{l.categoria}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular">{formatBRL(l.valor)}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular">{l.atualPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</td>
-                    <td className="px-3 py-2 text-right">
-                      <input
-                        defaultValue={l.alvoPct ? String(l.alvoPct).replace(".", ",") : ""}
-                        key={`${l.categoria}-${l.alvoPct}`}
-                        className="h-8 w-20 rounded-md border border-input-border bg-input px-2 text-right font-mono text-xs text-fg"
-                        inputMode="decimal"
-                        aria-label={`Alvo de ${l.categoria}`}
-                        onBlur={(e) => {
-                          const n = parseNumeroBR(e.target.value);
-                          void salvarAlvoAlocacao(l.categoria, n).then(() => lerAlvosAlocacao().then(setAlvosCarteira));
-                        }}
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center gap-3">
-                        <div className="relative h-2 w-28 shrink-0 rounded-full bg-bg">
-                          <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, l.atualPct)}%` }} />
-                          {l.alvoPct > 0 ? (
-                            <span className="absolute -top-0.5 h-3 w-px bg-fg" style={{ left: `${Math.min(100, l.alvoPct)}%` }} />
-                          ) : null}
-                        </div>
-                        <span className={semAlvo ? "text-muted" : desvio > 0.05 ? "text-warn" : desvio < -0.05 ? "text-loss" : "text-gain"}>
-                          {semAlvo
-                            ? "Sem alvo"
-                            : desvio > 0.05
-                              ? `${desvio.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p. acima`
-                              : desvio < -0.05
-                                ? `${Math.abs(desvio).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p. abaixo`
-                                : "No alvo"}
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-        <p className={alocacao.somaAlvos > 0 && Math.abs(alocacao.somaAlvos - 100) > 0.05 ? "px-3 py-2 text-xs text-warn" : "px-3 py-2 text-xs text-muted"}>
-          Soma dos alvos: {alocacao.somaAlvos.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
-          {alocacao.somaAlvos > 0 && Math.abs(alocacao.somaAlvos - 100) > 0.05 ? " · precisa fechar 100%" : alocacao.somaAlvos > 0 ? " · fecha os 100%" : ""}
-          {" · "}Total da carteira {formatBRL(alocacao.total)}
-        </p>
-      </div>
 
       <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
         Sessão 1 — Bolsa de valores

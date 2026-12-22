@@ -4,25 +4,27 @@ import { criarConta, entrarComEmail, restaurarSessao, sairSupabase } from "@/lib
 import { lerSessaoSupabase } from "@/lib/supabase/sessao";
 import { sincronizarAgora } from "@/services/sync-service";
 
-export function LoginSupabase() {
+export function LoginSupabase({ porta = false, onEntrou }: { porta?: boolean; onEntrou?: () => void }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [sessaoEmail, setSessaoEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(porta);
 
   useEffect(() => {
+    if (porta) return;
     void restaurarSessao().then((s) => setSessaoEmail(s?.email ?? lerSessaoSupabase()?.email ?? null));
-  }, []);
+  }, [porta]);
 
   async function depoisDoLogin() {
     setSessaoEmail(lerSessaoSupabase()?.email ?? email);
     setSenha("");
+    onEntrou?.();
     try {
       await sincronizarAgora();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Entrou, mas a sincronização falhou.");
+      if (!onEntrou) setMsg(e instanceof Error ? e.message : "Entrou, mas a sincronização falhou.");
     }
   }
 
@@ -62,7 +64,7 @@ export function LoginSupabase() {
     setMsg("Sessão encerrada. Dados continuam neste dispositivo.");
   }
 
-  if (sessaoEmail) {
+  if (!porta && sessaoEmail) {
     return (
       <div className="mt-2 rounded-[12px] border border-border bg-surface px-3 py-2 text-[11px]">
         <p className="truncate text-muted">{sessaoEmail}</p>
@@ -73,7 +75,7 @@ export function LoginSupabase() {
     );
   }
 
-  if (!aberto) {
+  if (!porta && !aberto) {
     return (
       <button
         type="button"
@@ -119,9 +121,11 @@ export function LoginSupabase() {
           Criar
         </Button>
       </div>
-      <button type="button" className="text-[11px] text-subtle" onClick={() => setAberto(false)}>
-        Fechar
-      </button>
+      {porta ? null : (
+        <button type="button" className="text-[11px] text-subtle" onClick={() => setAberto(false)}>
+          Fechar
+        </button>
+      )}
       {msg ? <p className="text-[11px] text-warn">{msg}</p> : null}
     </form>
   );

@@ -84,9 +84,9 @@ export function ExtratoBancario({
 
   return (
     <div className="space-y-3 rounded-[16px] border border-border bg-surface p-4">
-      <h3 className="text-sm font-semibold text-fg">Extrato bancário — Rendimentos (até {MAX} linhas)</h3>
+      <h3 className="text-sm font-semibold text-fg">Crédito e rendimento — até {MAX} linhas</h3>
       <p className="text-[12px] text-muted">
-        Instituição e tipo de rendimento vêm da Base de Dados. Valores: 1.234,56
+        O mesmo formato do provento da corretora. O valor entra na conta escolhida. O tipo de cada linha classifica o imposto.
       </p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
         <label className="text-xs text-muted">

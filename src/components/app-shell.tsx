@@ -1,13 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
-  Building2,
   Banknote,
+  Building2,
   CandlestickChart,
-  CirclePlus,
   ChevronDown,
-  Home,
-  Car,
+  CirclePlus,
   Landmark,
   LayoutDashboard,
   Menu,
@@ -16,7 +14,6 @@ import {
   Settings,
   Target,
   Wallet,
-  Wrench,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -64,8 +61,7 @@ const NAV: {
       { label: "Novo lançamento", to: "/lancamentos" },
       { label: "Nota de corretagem", to: "/lancar-nota" },
       { label: "Provento na corretora", to: "/lancar-provento" },
-      { label: "Crédito no banco", to: "/lancar-credito" },
-      { label: "Rendimento", to: "/lancar-rendimento" },
+      { label: "Crédito e rendimento", to: "/lancar-credito" },
       { label: "Despesa", to: "/lancar-despesa" },
       { label: "Transferência", to: "/transferencia" },
       { label: "Caixa físico", to: "/lancar-caixa" },
@@ -89,6 +85,8 @@ const NAV: {
     to: "/investimentos",
     filhos: [
       { label: "Carteira ativa", to: "/investimentos" },
+      { label: "Balanceamento", to: "/alocacao" },
+      { label: "Metas da carteira", to: "/alocacao-cadastro" },
       { label: "Radar de ativos", to: "/investimentos-radar" },
       { label: "Carteira inativa", to: "/investimentos-inativa" },
       { label: "Histórico e Análise de Ativos", to: "/investimentos-historico" },
@@ -117,33 +115,23 @@ const NAV: {
   },
   {
     label: "Bens",
-    hint: "Imóvel e veículo cadastrados uma vez",
+    hint: "Imóvel, veículo e empresa",
     icon: Building2,
     to: "/bens",
-    filhos: [],
-  },
-  {
-    label: "Imóveis",
-    hint: "Custo e lançamentos",
-    icon: Home,
-    to: "/imoveis",
     filhos: [
+      { label: "Cadastro", to: "/bens" },
+      { label: "Imóveis", titulo: true },
       { label: "Painel", to: "/imoveis" },
       { label: "Aquisição", to: "/imoveis-aquisicao" },
       { label: "Custos e impostos", to: "/imoveis-custo" },
       { label: "Manutenção", to: "/imoveis-manutencao" },
       { label: "Transações", to: "/imoveis-transacoes" },
-    ],
-  },
-  {
-    label: "Veículos",
-    hint: "Custo para a declaração",
-    icon: Car,
-    to: "/veiculos",
-    filhos: [
-      { label: "Painel", to: "/veiculos" },
+      { label: "Veículos", titulo: true },
+      { label: "Painel de veículos", to: "/veiculos" },
       { label: "Lançamento", to: "/veiculos-lancamento" },
-      { label: "Transações", to: "/veiculos-transacoes" },
+      { label: "Transações de veículos", to: "/veiculos-transacoes" },
+      { label: "Empresas", titulo: true },
+      { label: "Empresas", to: "/empresas" },
     ],
   },
   {
@@ -173,7 +161,7 @@ const NAV: {
     to: "/financeiro",
     filhos: [
       { label: "Painel", to: "/financeiro" },
-      { label: "Rendimentos", to: "/lancar-rendimento" },
+      { label: "Crédito e rendimento", to: "/lancar-credito" },
       { label: "Despesas", to: "/lancar-despesa" },
     ],
   },
@@ -196,25 +184,19 @@ const NAV: {
     filhos: [],
   },
   {
-    label: "Manutenção",
-    hint: "Instalador e arquivos",
-    icon: Wrench,
-    to: "/manutencao",
+    label: "Configurações",
+    hint: "Base, backup e reset",
+    icon: Settings,
+    to: "/configuracoes",
     filhos: [
       { label: "Resetar banco de dados", to: "/manutencao", search: { acao: "resetar" } },
       { label: "Criar backup", to: "/manutencao", search: { acao: "backup" } },
       { label: "Restaurar backup", to: "/manutencao", search: { acao: "restaurar" } },
+      ...["Rendimentos", "Despesas", "Gerais", "Investimentos"].map((secao) => {
+        const primeira = SESSOES_CADASTRO.find((s) => s.secao === secao);
+        return { label: secao, to: "/configuracoes", search: { sessao: primeira?.id ?? "tipo_rendimento" } };
+      }),
     ],
-  },
-  {
-    label: "Configurações",
-    hint: "Base de dados",
-    icon: Settings,
-    to: "/configuracoes",
-    filhos: ["Rendimentos", "Despesas", "Gerais", "Investimentos"].map((secao) => {
-      const primeira = SESSOES_CADASTRO.find((s) => s.secao === secao);
-      return { label: secao, to: "/configuracoes", search: { sessao: primeira?.id ?? "tipo_rendimento" } };
-    }),
   },
 ];
 
@@ -230,12 +212,18 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         const Icon = item.icon;
         const grupoAtivo =
           item.label === "Financeiro"
-            ? pathname.startsWith("/financeiro") || pathname === "/lancar-rendimento" || pathname === "/lancar-despesa"
+            ? pathname.startsWith("/financeiro") || pathname === "/lancar-rendimento" || pathname === "/lancar-despesa" || pathname === "/lancar-credito"
             : item.label === "Lançamentos"
               ? pathname === "/lancamentos" || pathname.startsWith("/lancar-") || pathname === "/transferencia"
-              : item.to
-                ? pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to))
-                : false;
+              : item.label === "Bens"
+                ? pathname === "/bens" || pathname.startsWith("/imoveis") || pathname.startsWith("/veiculos") || pathname === "/empresas"
+                : item.label === "Investimentos"
+                  ? pathname.startsWith("/investimentos") || pathname.startsWith("/alocacao") || pathname === "/proventos" || pathname === "/fundos" || pathname === "/transacoes"
+                  : item.label === "Configurações"
+                    ? pathname.startsWith("/configuracoes") || pathname.startsWith("/manutencao")
+                    : item.to
+                      ? pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to))
+                      : false;
         const aberto = abertos[item.label] ?? grupoAtivo;
         return (
           <div key={item.label}>

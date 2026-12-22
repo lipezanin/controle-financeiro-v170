@@ -30,6 +30,16 @@ function cabecalhos(token?: string): HeadersInit {
   };
 }
 
+function textoErro(j: TokenJson, status: number): string {
+  const bruto = j.msg || j.error_description || j.error || `HTTP ${status}`;
+  const t = bruto.toLowerCase();
+  if (t.includes("invalid login") || t.includes("invalid_credentials")) return "E-mail ou senha não conferem.";
+  if (t.includes("email not confirmed")) return "E-mail ainda não confirmado. Entre de novo em alguns segundos.";
+  if (t.includes("already registered") || t.includes("already been registered")) return "Este e-mail já tem conta. Use Entrar.";
+  if (t.includes("password") && t.includes("least")) return "A senha precisa ter pelo menos 6 caracteres.";
+  return bruto;
+}
+
 function paraSessao(j: TokenJson): SessaoSupabase {
   if (!j.access_token || !j.user?.id) {
     throw new Error(j.msg || j.error_description || j.error || "Resposta de auth incompleta.");
@@ -51,7 +61,7 @@ async function postAuth(path: string, body: Record<string, string>, token?: stri
   });
   const j = (await r.json()) as TokenJson;
   if (!r.ok) {
-    throw new Error(j.msg || j.error_description || j.error || `HTTP ${r.status}`);
+    throw new Error(textoErro(j, r.status));
   }
   return j;
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { pausarSync, retomarSync } from "@/services/sync-service";
 
 export function BarraExclusao({
   selecionados,
@@ -37,7 +38,8 @@ export function BarraExclusao({
           }
           setErro(null);
           setTexto("");
-          void onExcluirTodos();
+          pausarSync();
+          void Promise.resolve(onExcluirTodos()).finally(() => retomarSync());
         }}
       >
         Excluir todos

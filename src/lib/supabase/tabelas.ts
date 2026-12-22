@@ -27,6 +27,7 @@ export const TABELAS_ESPELHO = [
   "irpf_foto_bem",
   "veiculos",
   "veiculos_lancamentos",
+  "bens",
 ] as const;
 
 export type TabelaEspelho = (typeof TABELAS_ESPELHO)[number];

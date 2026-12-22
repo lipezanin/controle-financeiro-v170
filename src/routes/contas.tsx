@@ -294,7 +294,7 @@ function FormConta({ id }: { id: number }) {
 
   return (
     <div className="mx-auto max-w-xl">
-      <SectionTitle kicker="Contas" title={conta ? "Editar conta" : "Nova conta"} description="A instituição vem da base de dados. A moeda é a da própria conta." />
+      <SectionTitle kicker="Contas" title={conta ? "Editar conta" : "Nova conta"} description="O nome da instituição é livre. Se ainda não existir, o cadastro da conta cria a instituição." />
       {erro ? <p className="mb-3 text-sm text-loss">{erro}</p> : null}
       <div className="grid gap-3">
         <label className="text-xs text-muted">
@@ -303,7 +303,12 @@ function FormConta({ id }: { id: number }) {
         </label>
         <label className="text-xs text-muted">
           Instituição
-          <SelectCadastro sessao="instituicao" value={inst} onChange={setInst} />
+          <input
+            className={campo + " mt-1"}
+            value={inst}
+            onChange={(e) => setInst(e.target.value)}
+            placeholder="Nome do banco ou da corretora"
+          />
         </label>
         <label className="text-xs text-muted">
           Tipo

@@ -66,6 +66,8 @@ export type ResumoMesCaixa = {
 export type ResumoCaixa = {
   ano: number;
   saldoAtual: number;
+  saldoInicial: number;
+  dataSaldoInicial: string;
   depositosAno: number;
   saquesAno: number;
   depositosTotal: number;
@@ -92,8 +94,15 @@ export async function resumirCaixa(anoForcado?: number): Promise<ResumoCaixa> {
      ORDER BY data ASC, id ASC`,
   );
 
+  const contaCaixa = consultar(
+    db,
+    `SELECT saldo_inicial_centavos, data_saldo_inicial FROM contas WHERE instituicao = 'Caixa Físico' ORDER BY id LIMIT 1`,
+  )[0];
+  const saldoInicial = num(contaCaixa?.saldo_inicial_centavos) / 100;
+  const dataBase = str(contaCaixa?.data_saldo_inicial).slice(0, 10) || "2000-01-01";
+
   const movimentos: MovimentoCaixa[] = [];
-  let saldo = 0;
+  let saldo = saldoInicial;
   let depositosAno = 0;
   let saquesAno = 0;
   let depositosTotal = 0;
@@ -104,12 +113,15 @@ export async function resumirCaixa(anoForcado?: number): Promise<ResumoCaixa> {
   for (const r of linhas) {
     const tipo = tipoCaixa(campo(r, "tipo"));
     const valor = Math.abs(num(campo(r, "valor")));
-    saldo += tipo === "Depósito" ? valor : -valor;
-    if (tipo === "Depósito") depositosTotal += valor;
-    else saquesTotal += valor;
-    const data = str(campo(r, "data"));
+    const data = str(campo(r, "data")).slice(0, 10);
+    const conta = data >= dataBase;
+    if (conta) {
+      saldo += tipo === "Depósito" ? valor : -valor;
+      if (tipo === "Depósito") depositosTotal += valor;
+      else saquesTotal += valor;
+    }
     const dt = parseIso(data);
-    if (dt?.ano === ano) {
+    if (conta && dt?.ano === ano) {
       if (tipo === "Depósito") {
         depositosAno += valor;
         entradas[dt.mes] += valor;
@@ -125,7 +137,7 @@ export async function resumirCaixa(anoForcado?: number): Promise<ResumoCaixa> {
       valor,
       descricao: str(campo(r, "descricao")) || null,
       observacao: str(campo(r, "observacao")) || null,
-      saldoAcumulado: saldo,
+      saldoAcumulado: conta ? saldo : saldoInicial,
     });
   }
 
@@ -149,6 +161,8 @@ export async function resumirCaixa(anoForcado?: number): Promise<ResumoCaixa> {
   return {
     ano,
     saldoAtual: saldo,
+    saldoInicial,
+    dataSaldoInicial: dataBase,
     depositosAno,
     saquesAno,
     depositosTotal,
@@ -214,7 +228,8 @@ export async function excluirMovimentos(ids: number[]): Promise<void> {
 
 export async function excluirTodosMovimentos(): Promise<void> {
   const db = await getDb();
-  executar(db, `DELETE FROM caixa_fisico`);
+  const ids = consultar(db, `SELECT id FROM caixa_fisico`).map((r) => num(r.id));
+  apagarComTombstone(db, "caixa_fisico", ids);
   await salvarDb();
 }
 

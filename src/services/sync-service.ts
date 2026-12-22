@@ -52,6 +52,7 @@ const META: Record<TabelaEspelho, Meta> = {
   irpf_foto_bem: { onConflict: "user_id,ano,grupo,codigo", temId: false, chaveLocal: (r) => `${r.ano}|${r.grupo}|${r.codigo}` },
   veiculos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
   veiculos_lancamentos: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
+  bens: { onConflict: "user_id,local_id", temId: true, chaveLocal: (r) => String(r.id) },
 };
 
 const SKIP_COL = new Set(["id"]);
@@ -640,6 +641,11 @@ export function pausarSync(): void {
     clearTimeout(timer);
     timer = null;
   }
+}
+
+export function retomarSync(): void {
+  silenciarFlush = false;
+  void sincronizarAgora();
 }
 
 export function agendarFlushSync(): void {

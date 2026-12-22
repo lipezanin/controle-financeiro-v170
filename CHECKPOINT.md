@@ -1,4 +1,42 @@
-# CHECKPOINT 2026-12-17 — v2.0.025
+# CHECKPOINT 2026-12-22 — 2.0.026
+
+Versão publicada nesta etapa: 2.0.026. Tag: v2.0.026.
+
+## Feito na 2.0.026
+
+- Empresa é bem, com valor do contrato social. Tela própria em Bens → Empresas. O cadastro geral só cria o bem.
+- Imóveis, veículos e empresas ficaram sob o menu Bens, cada um na sua tela.
+- Conta nasce com instituição em texto livre. O nome novo entra na base.
+- Crédito no banco e rendimento usam a mesma tela do provento. O tipo classifica.
+- O cofre só recebe por transferência de outra conta. O saldo do caixa soma o saldo inicial da conta Caixa físico.
+- Excluir todos grava cada exclusão e só então sincroniza.
+- Balanceamento e metas percentuais saíram da carteira e viraram telas próprias.
+- Reset, backup e restaurar passaram para Configurações.
+- A coluna `valor` de `bens` entra no envio. O SQL está em `supabase/espelho-bens.sql`.
+
+## CHECKPOINT 2026-12-18 — login da porta
+
+A primeira tela usa o mesmo `LoginSupabase` do canto inferior esquerdo: Entrar, Criar e a mesma sessão. Não há segundo formulário. Sem essa sessão, o aplicativo não monta. Sair do espelho volta para a porta.
+
+## CHECKPOINT 2026-12-17 — porta de login + bem na nuvem
+
+Ainda sem tag. O código está no projeto. A tabela `public.bens` já existe no Supabase (projeto hikgutvdbtckxggblpab).
+
+## Feito agora
+
+- Cadastro de imóvel em `bens` grava `sync_status = pending` e entra no espelho. Sem lançamento, o bem sobe. Veículo já subia pela tabela `veiculos`.
+- Gatilho local marca alteração de `bens` como pending. Linha antiga com status `local` vira pending na abertura do banco.
+- SQL aplicado: `supabase/espelho-bens.sql`. Chave `(user_id, local_id)`. RLS do próprio usuário.
+- Tela 1, antes de qualquer dado: logotipo, bem-vindo, usuário (e-mail do Supabase) e senha. Sem sessão desta janela, o aplicativo não monta.
+- Login certo abre a tela 2, que é o app atual. Sair do espelho volta para a tela 1.
+- Cada abertura do processo pede a senha de novo. Recarregar a mesma janela não pede.
+
+## Fora, de propósito
+
+- Dividendos automáticos por evento corporativo.
+- Conciliação bancária de extrato.
+
+## CHECKPOINT anterior — v2.0.025
 
 Versão publicada nesta etapa: 2.0.025. Tag: v2.0.025.
 Não alterar `zerar-base`. Não reativar a importação automática da planilha. Não repetir o wipe da 2.0.021.
@@ -13,12 +51,6 @@ Não alterar `zerar-base`. Não reativar a importação automática da planilha.
 - Cabeçalho ordenável nas tabelas que ainda estavam fixas: contas, fundos, IR bens, prejuízos, veículos, câmbio, alocação e DARF.
 - Atualização parcial: se a release tiver o zip delta, o app troca os arquivos e recarrega sem o instalador. Sem o zip, segue o instalador completo.
 - O workflow da release anexa o zip delta quando ele existir.
-
-## Fora desta versão, de propósito
-
-- Dividendos automáticos por evento corporativo.
-- Conciliação bancária de extrato.
-- Tabela `bens` no Supabase. O nome do imóvel viaja na transação, que já sincroniza. O cadastro sem nenhum lançamento fica só neste Windows.
 
 ## Checkpoint 2.0.021
 

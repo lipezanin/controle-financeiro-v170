@@ -49,10 +49,12 @@ function Pagina() {
     const ano = r?.ano ?? new Date().getFullYear();
     const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
     const movs = [...(r?.movimentos ?? [])].sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
+    const dataBase = r?.dataSaldoInicial ?? "0000-01-01";
     const saldoMes: (number | null)[] = Array(13).fill(null);
-    let saldo = 0;
-    let carry = 0;
+    let saldo = r?.saldoInicial ?? 0;
+    let carry = saldo;
     for (const m of movs) {
+      if (m.data.slice(0, 10) < dataBase) continue;
       saldo += m.tipo === "Saque" ? -m.valor : m.valor;
       const data = String(m.data);
       const iso = data.match(/^(\d{4})-(\d{2})/);
@@ -91,14 +93,14 @@ function Pagina() {
     <div className="mx-auto max-w-6xl">
       <SectionTitle
         kicker="Módulo"
-        title="Caixa físico · Depósito e saque em espécie"
-        description="Saldo = depósitos − saques, na ordem do livro. O resumo mensal usa só datas válidas, como o SUMIFS da planilha. Rendimentos do tipo Espécie (consultório) aparecem ao lado para conferência."
+        title="Caixa físico · Espécie guardada"
+        description="O saldo é o saldo inicial da conta Caixa físico mais os depósitos e menos os saques a partir dessa data. O que entra no cofre sai de outra conta."
       />
 
       {erro ? <p className="mb-4 text-sm text-loss">{erro}</p> : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Saldo atual em espécie" value={formatBRL(r?.saldoAtual)} tom="accent" />
+        <KpiCard label="Saldo atual em espécie" value={formatBRL(r?.saldoAtual)} tom="accent" hint={r ? `Inicial ${formatBRL(r.saldoInicial)} em ${formatData(r.dataSaldoInicial)}` : undefined} />
         <KpiCard label="Depósitos" value={formatBRL(r?.depositosTotal)} tom="gain" />
         <KpiCard label="Saques" value={formatBRL(r?.saquesTotal)} tom="loss" />
         <KpiCard

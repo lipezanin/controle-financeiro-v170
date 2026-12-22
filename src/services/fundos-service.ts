@@ -508,7 +508,7 @@ export async function excluirMovimentoFundo(id: number): Promise<void> {
     const tx = acharTransacaoFundo(db, fundo.nome, String(mov.data), String(mov.tipo), num(mov.cotas));
     if (tx) apagarComTombstone(db, "transacoes", [tx]);
   }
-  executar(db, `DELETE FROM fundos_movimentos WHERE id = ?`, [id]);
+  apagarComTombstone(db, "fundos_movimentos", [id]);
   reprocessarFundo(db, num(mov.fundo_id));
   reconstruirPosicoes(db);
   await salvarDb();

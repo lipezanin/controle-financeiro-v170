@@ -10,11 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlocacaoRouteImport } from './routes/alocacao'
+import { Route as AlocacaoCadastroRouteImport } from './routes/alocacao-cadastro'
 import { Route as BensRouteImport } from './routes/bens'
 import { Route as CaixaRouteImport } from './routes/caixa'
 import { Route as CambioRouteImport } from './routes/cambio'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as ContasRouteImport } from './routes/contas'
+import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as FundosRouteImport } from './routes/fundos'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
@@ -58,6 +61,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlocacaoRoute = AlocacaoRouteImport.update({
+  id: '/alocacao',
+  path: '/alocacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlocacaoCadastroRoute = AlocacaoCadastroRouteImport.update({
+  id: '/alocacao-cadastro',
+  path: '/alocacao-cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BensRoute = BensRouteImport.update({
   id: '/bens',
   path: '/bens',
@@ -81,6 +94,11 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
 const ContasRoute = ContasRouteImport.update({
   id: '/contas',
   path: '/contas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmpresasRoute = EmpresasRouteImport.update({
+  id: '/empresas',
+  path: '/empresas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinanceiroRoute = FinanceiroRouteImport.update({
@@ -271,11 +289,14 @@ const VeiculosTransacoesRoute = VeiculosTransacoesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alocacao': typeof AlocacaoRoute
+  '/alocacao-cadastro': typeof AlocacaoCadastroRoute
   '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
+  '/empresas': typeof EmpresasRoute
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
@@ -316,11 +337,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alocacao': typeof AlocacaoRoute
+  '/alocacao-cadastro': typeof AlocacaoCadastroRoute
   '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
+  '/empresas': typeof EmpresasRoute
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
@@ -362,11 +386,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alocacao': typeof AlocacaoRoute
+  '/alocacao-cadastro': typeof AlocacaoCadastroRoute
   '/bens': typeof BensRoute
   '/caixa': typeof CaixaRoute
   '/cambio': typeof CambioRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/contas': typeof ContasRoute
+  '/empresas': typeof EmpresasRoute
   '/financeiro': typeof FinanceiroRoute
   '/fundos': typeof FundosRoute
   '/imoveis': typeof ImoveisRoute
@@ -409,11 +436,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/alocacao'
+    | '/alocacao-cadastro'
     | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
     | '/contas'
+    | '/empresas'
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
@@ -454,11 +484,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/alocacao'
+    | '/alocacao-cadastro'
     | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
     | '/contas'
+    | '/empresas'
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
@@ -499,11 +532,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/alocacao'
+    | '/alocacao-cadastro'
     | '/bens'
     | '/caixa'
     | '/cambio'
     | '/configuracoes'
     | '/contas'
+    | '/empresas'
     | '/financeiro'
     | '/fundos'
     | '/imoveis'
@@ -545,11 +581,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlocacaoRoute: typeof AlocacaoRoute
+  AlocacaoCadastroRoute: typeof AlocacaoCadastroRoute
   BensRoute: typeof BensRoute
   CaixaRoute: typeof CaixaRoute
   CambioRoute: typeof CambioRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   ContasRoute: typeof ContasRoute
+  EmpresasRoute: typeof EmpresasRoute
   FinanceiroRoute: typeof FinanceiroRoute
   FundosRoute: typeof FundosRoute
   ImoveisRoute: typeof ImoveisRoute
@@ -598,6 +637,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alocacao': {
+      id: '/alocacao'
+      path: '/alocacao'
+      fullPath: '/alocacao'
+      preLoaderRoute: typeof AlocacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alocacao-cadastro': {
+      id: '/alocacao-cadastro'
+      path: '/alocacao-cadastro'
+      fullPath: '/alocacao-cadastro'
+      preLoaderRoute: typeof AlocacaoCadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bens': {
       id: '/bens'
       path: '/bens'
@@ -631,6 +684,13 @@ declare module '@tanstack/react-router' {
       path: '/contas'
       fullPath: '/contas'
       preLoaderRoute: typeof ContasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empresas': {
+      id: '/empresas'
+      path: '/empresas'
+      fullPath: '/empresas'
+      preLoaderRoute: typeof EmpresasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/financeiro': {
@@ -897,11 +957,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlocacaoRoute: AlocacaoRoute,
+  AlocacaoCadastroRoute: AlocacaoCadastroRoute,
   BensRoute: BensRoute,
   CaixaRoute: CaixaRoute,
   CambioRoute: CambioRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
   ContasRoute: ContasRoute,
+  EmpresasRoute: EmpresasRoute,
   FinanceiroRoute: FinanceiroRoute,
   FundosRoute: FundosRoute,
   ImoveisRoute: ImoveisRoute,

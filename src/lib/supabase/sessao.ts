@@ -10,17 +10,24 @@ export type SessaoSupabase = {
   expiresAt?: number;
 };
 
+let memoria: SessaoSupabase | null = null;
+let portaMemoria = false;
+
 export function lerSessaoSupabase(): SessaoSupabase | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") return memoria;
   try {
     const bruto = localStorage.getItem(CHAVE);
-    if (!bruto) return null;
-    const s = JSON.parse(bruto) as SessaoSupabase;
-    if (!s?.accessToken || !s.userId) return null;
-    return s;
+    if (bruto) {
+      const s = JSON.parse(bruto) as SessaoSupabase;
+      if (s?.accessToken && s.userId) {
+        memoria = s;
+        return s;
+      }
+    }
   } catch {
-    return null;
+    /* o navegador da conversa pode bloquear o armazenamento */
   }
+  return memoria;
 }
 
 export function sessaoValida(): SessaoSupabase | null {
@@ -30,14 +37,47 @@ export function sessaoValida(): SessaoSupabase | null {
   return s;
 }
 
-export function gravarSessaoSupabase(s: SessaoSupabase | null): void {
+export const CHAVE_PORTA = "cf-porta";
+
+export function portaLiberada(): boolean {
+  if (typeof window === "undefined") return false;
+  let marcada = portaMemoria;
+  try {
+    if (sessionStorage.getItem(CHAVE_PORTA) === "1") marcada = true;
+  } catch {
+    /* segue o marcador em memória */
+  }
+  return marcada && !!lerSessaoSupabase();
+}
+
+export function marcarPortaAberta(): void {
+  portaMemoria = true;
   if (typeof window === "undefined") return;
   try {
-    if (!s) localStorage.removeItem(CHAVE);
-    else localStorage.setItem(CHAVE, JSON.stringify(s));
+    sessionStorage.setItem(CHAVE_PORTA, "1");
+  } catch {
+    /* sessão da janela pode estar bloqueada */
+  }
+  window.dispatchEvent(new Event("cf-sessao"));
+}
+
+export function gravarSessaoSupabase(s: SessaoSupabase | null): void {
+  if (!s) {
+    memoria = null;
+    portaMemoria = false;
+  } else {
+    memoria = s;
+  }
+  if (typeof window === "undefined") return;
+  try {
+    if (!s) {
+      localStorage.removeItem(CHAVE);
+      sessionStorage.removeItem(CHAVE_PORTA);
+    } else localStorage.setItem(CHAVE, JSON.stringify(s));
   } catch {
     /* navegador da conversa pode bloquear o armazenamento */
   }
+  window.dispatchEvent(new Event("cf-sessao"));
 }
 
 export function idDispositivo(): string {

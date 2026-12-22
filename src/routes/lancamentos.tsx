@@ -39,6 +39,7 @@ import {
   resumirCaixa,
   type MovimentoCaixa,
 } from "@/services/caixa-service";
+import { pausarSync, retomarSync } from "@/services/sync-service";
 import { formatNumeroBR, parseNumeroBR } from "@/utils/numeros-br";
 
 const TIPOS = [
@@ -63,7 +64,10 @@ const META: Record<TipoAba, { title: string; desc: string }> = {
     title: "Nota de corretagem",
     desc: "Origem nacional ou internacional. Uma ordem no início; as demais entram em Adicionar transação.",
   },
-  extrato: { title: "Extrato bancário", desc: "Várias linhas de rendimento da mesma instituição, em um único confirmar." },
+  extrato: {
+    title: "Crédito e rendimento",
+    desc: "O mesmo formato do provento da corretora. Cada linha entra na conta escolhida e o tipo de rendimento classifica o imposto.",
+  },
   imovel: { title: "Lançar imóvel", desc: "Parcela ou aquisição. ITBI e cartório entram no custo médio." },
   tx: { title: "Transação avulsa", desc: "Compra, venda e demais movimentações da carteira." },
   desp: { title: "Despesas", desc: "Despesas do fluxo financeiro." },
@@ -106,8 +110,7 @@ export const Route = createFileRoute("/lancamentos")({
 const PORTAS: { tipo: TipoAba | "cambio" | "fundo" | "transferencia" | "imovel" | "custo" | "manutencao"; titulo: string; texto: string; to: string }[] = [
   { tipo: "nota", titulo: "Nota de corretagem", texto: "Compra e venda em bolsa, nacional ou internacional.", to: "/lancar-nota" },
   { tipo: "extrato_corretora", titulo: "Provento na corretora", texto: "Dividendo, JCP e rendimento creditado na corretora.", to: "/lancar-provento" },
-  { tipo: "extrato", titulo: "Crédito no banco", texto: "Entrada no extrato bancário.", to: "/lancar-credito" },
-  { tipo: "rend", titulo: "Rendimento", texto: "Aluguel, pró-labore e demais entradas.", to: "/lancar-rendimento" },
+  { tipo: "extrato", titulo: "Crédito e rendimento", texto: "Entrada na conta, no mesmo formato do provento da corretora. O tipo classifica.", to: "/lancar-credito" },
   { tipo: "desp", titulo: "Despesa", texto: "Gasto do fluxo financeiro.", to: "/lancar-despesa" },
   { tipo: "transferencia", titulo: "Transferência", texto: "Move o valor entre contas, inclusive o caixa físico e outra moeda.", to: "/transferencia" },
   { tipo: "caixa", titulo: "Caixa físico", texto: "Depósito ou saque em espécie.", to: "/lancar-caixa" },
@@ -224,13 +227,18 @@ export function TelaLancamento({ tipo }: { tipo: TipoAba }) {
       setErro("Digite EXCLUIR para apagar a tabela inteira.");
       return;
     }
-    if (tipo === "tx") await excluirTodasTransacoes();
-    if (tipo === "desp") await excluirTodasDespesas();
-    if (tipo === "rend") await excluirTodosRendimentos();
-    if (tipo === "caixa") await excluirTodosMovimentos();
-    setConfirmar("");
-    setMsg("Tabela esvaziada.");
-    await carregar();
+    pausarSync();
+    try {
+      if (tipo === "tx") await excluirTodasTransacoes();
+      if (tipo === "desp") await excluirTodasDespesas();
+      if (tipo === "rend") await excluirTodosRendimentos();
+      if (tipo === "caixa") await excluirTodosMovimentos();
+      setConfirmar("");
+      setMsg("Tabela esvaziada.");
+      await carregar();
+    } finally {
+      retomarSync();
+    }
   }
 
   const mostraDiario = tipo === "desp" || tipo === "rend" || tipo === "caixa";

@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
+import { PortaAcesso } from "@/components/tela-login";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AuthProvider } from "@/lib/auth/provider";
 import appCss from "../styles.css?url";
@@ -55,9 +56,11 @@ function RootDocument() {
       <body>
         <PreviewHostBridge />
         <AuthProvider>
-          <AppShell>
-            <Outlet />
-          </AppShell>
+          <PortaAcesso>
+            <AppShell>
+              <Outlet />
+            </AppShell>
+          </PortaAcesso>
         </AuthProvider>
         <Scripts />
       </body>

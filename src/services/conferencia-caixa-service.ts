@@ -4,7 +4,7 @@
  * como Depósito ou Saque com a descrição "Conferência de caixa".
  */
 
-import { consultar, executar, getDb, salvarDb } from "@/lib/financeiro/db";
+import { apagarComTombstone, consultar, executar, getDb, salvarDb } from "@/lib/financeiro/db";
 import { lancarMovimento, saldoAtual } from "@/services/caixa-service";
 
 export type ConferenciaCaixa = {
@@ -96,6 +96,6 @@ export async function atualizarConferencia(
 
 export async function excluirConferencia(id: number): Promise<void> {
   const db = await getDb();
-  executar(db, `DELETE FROM caixa_conferencias WHERE id = ?`, [id]);
+  apagarComTombstone(db, "caixa_conferencias", [id]);
   await salvarDb();
 }

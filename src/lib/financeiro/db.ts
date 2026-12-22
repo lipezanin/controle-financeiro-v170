@@ -471,7 +471,22 @@ function migrarSchema(db: Database): void {
       deleted_at TEXT
     )
   `);
-  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '14')");
+  garantirColuna(db, "bens", "descricao", "TEXT");
+  garantirColuna(db, "bens", "status", "TEXT");
+  garantirColuna(db, "bens", "updated_at", "TEXT");
+  garantirColuna(db, "bens", "device_id", "TEXT");
+  garantirColuna(db, "bens", "sync_status", "TEXT");
+  garantirColuna(db, "bens", "deleted_at", "TEXT");
+  garantirColuna(db, "bens", "valor", "REAL");
+  const valorNuvem = db.exec(`SELECT valor FROM configuracoes WHERE chave = 'bens_valor_nuvem'`);
+  const ja = valorNuvem[0]?.values?.[0]?.[0];
+  if (String(ja ?? "") !== "1") {
+    db.run(`UPDATE bens SET sync_status = 'pending', updated_at = COALESCE(updated_at, datetime('now')) WHERE valor IS NOT NULL OR tipo = 'Empresa'`);
+    db.run(`INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('bens_valor_nuvem', '1')`);
+  }
+  gatilho("bens", "id = NEW.id");
+  db.run(`UPDATE bens SET sync_status = 'pending' WHERE COALESCE(sync_status, '') IN ('', 'local')`);
+  db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '15')");
 }
 
 /** Devolve a instância única do SQLite, criando o schema na primeira vez. */

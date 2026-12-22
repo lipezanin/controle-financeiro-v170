@@ -8,8 +8,8 @@ import { SelectCadastro } from "@/components/select-cadastro";
 import { SelectConta } from "@/components/select-conta";
 import { Button } from "@/components/ui/button";
 import { useCadastros } from "@/hooks/use-cadastro";
-import { lancarMovimento } from "@/services/caixa-service";
 import { lancarDespesa, lancarRendimento, lancarTransacao } from "@/services/lancamento-service";
+import { listarContas, transferirEntreContas, type Conta } from "@/services/contas-service";
 import { parseNumeroBR } from "@/utils/numeros-br";
 
 function campoCls(): string {
@@ -390,20 +390,31 @@ function FormCaixa({ onOk }: { onOk?: () => void }) {
   const [tipo, setTipo] = useState<"Depósito" | "Saque">("Depósito");
   const [valor, setValor] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [contaId, setContaId] = useState(0);
+  const [contas, setContas] = useState<Conta[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    void listarContas().then((lista) => setContas(lista.filter((c) => c.status === "ativa")));
+  }, []);
+
+  const caixa = contas.find((c) => c.instituicao === "Caixa Físico");
+  const outras = contas.filter((c) => c.moeda === "BRL" && c.id !== caixa?.id);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setErro(null);
     try {
-      await lancarMovimento({
-        data,
-        tipo,
-        valor: parseNumeroBR(valor),
-        descricao,
-      });
-      setMsg(`${tipo} lançado.`);
+      if (!caixa) throw new Error("A conta Caixa físico ainda não existe.");
+      if (!contaId) throw new Error("Escolha a conta de origem ou de destino.");
+      const n = parseNumeroBR(valor);
+      if (tipo === "Depósito") {
+        await transferirEntreContas({ data, origemId: contaId, destinoId: caixa.id, valor: n, descricao });
+      } else {
+        await transferirEntreContas({ data, origemId: caixa.id, destinoId: contaId, valor: n, descricao });
+      }
+      setMsg(tipo === "Depósito" ? "Saiu da conta e entrou no cofre." : "Saiu do cofre e voltou para a conta.");
       setValor("");
       setDescricao("");
       onOk?.();
@@ -417,37 +428,41 @@ function FormCaixa({ onOk }: { onOk?: () => void }) {
       onSubmit={onSubmit}
       className="grid grid-cols-1 gap-3 rounded-[16px] border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
     >
+      <p className="text-xs text-muted lg:col-span-4">
+        O recebimento fica na conta. Só o que for para o cofre sai dessa conta e entra na conta Caixa físico.
+      </p>
       <label className="flex flex-col gap-1 text-xs text-muted">
         Data
-        <input
-          type="date"
-          required
-          value={data}
-          onChange={(e) => setData(e.target.value)}
-          className={campoCls()}
-        />
+        <input type="date" required value={data} onChange={(e) => setData(e.target.value)} className={campoCls()} />
       </label>
       <label className="flex flex-col gap-1 text-xs text-muted">
-        Tipo
-        <select
-          className={campoCls()}
-          value={tipo}
-          onChange={(e) => setTipo(e.target.value as "Depósito" | "Saque")}
-        >
+        Movimento
+        <select className={campoCls()} value={tipo} onChange={(e) => setTipo(e.target.value as "Depósito" | "Saque")}>
           <option>Depósito</option>
           <option>Saque</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-muted">
+        {tipo === "Depósito" ? "Sai da conta" : "Volta para a conta"}
+        <select className={campoCls()} value={contaId || ""} onChange={(e) => setContaId(Number(e.target.value))} required>
+          <option value="">Selecionar</option>
+          {outras.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.apelido}
+            </option>
+          ))}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-xs text-muted">
         Valor (R$)
         <CampoValor value={valor} onChange={setValor} required placeholder="1.234,56" />
       </label>
-      <label className="flex flex-col gap-1 text-xs text-muted">
+      <label className="flex flex-col gap-1 text-xs text-muted lg:col-span-3">
         Descrição
         <input className={campoCls()} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
       </label>
       <div className="lg:col-span-4">
-        <Button type="submit">Lançar movimento</Button>
+        <Button type="submit">{tipo === "Depósito" ? "Guardar no cofre" : "Tirar do cofre"}</Button>
       </div>
       {msg ? <p className="text-sm text-gain lg:col-span-4">{msg}</p> : null}
       {erro ? <p className="text-sm text-loss lg:col-span-4">{erro}</p> : null}
