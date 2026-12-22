@@ -1,0 +1,29 @@
+name: coluna-valor
+
+on:
+  workflow_dispatch:
+    inputs:
+      senha:
+        description: senha do postgres
+        required: true
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Criar coluna valor em bens
+        env:
+          PGPASSWORD: ${{ inputs.senha }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+          export PGSSLMODE=require
+          HOST=aws-1-sa-east-1.pooler.supabase.com
+          USER=postgres.hikgutvdbtckxggblpab
+          psql "host=${HOST} port=5432 dbname=postgres user=${USER}" \
+            -v ON_ERROR_STOP=1 \
+            -c "alter table public.bens add column if not exists valor numeric;" \
+            -c "notify pgrst, 'reload schema';"
+          psql "host=${HOST} port=5432 dbname=postgres user=${USER}" \
+            -c "select column_name from information_schema.columns where table_schema='public' and table_name='bens' and column_name='valor';"
