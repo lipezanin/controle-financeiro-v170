@@ -1,4 +1,15 @@
-# CHECKPOINT 2026-12-22 — 2.0.026
+# CHECKPOINT 2026-12-25 — 2.0.028
+
+Versão publicada nesta etapa: 2.0.028. Tag: v2.0.028.
+
+## Feito agora
+
+- A nuvem passou a ter contas, câmbio, metas, conferências de caixa, histórico de cotações, índices, renda fixa, catálogo de tickers, cadastros ocultos e as listas `cad_*`.
+- Colunas que o aparelho já gravava e a nuvem ignorava (conta, bem, câmbio, dividend yield) agora existem no Supabase.
+- Na primeira abertura desta versão, as linhas locais voltam a `pending` e sobem por completo.
+
+## CHECKPOINT 2026-12-22 — 2.0.026
+
 
 Versão publicada nesta etapa: 2.0.026. Tag: v2.0.026.
 
