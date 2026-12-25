@@ -485,6 +485,58 @@ function migrarSchema(db: Database): void {
     db.run(`INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('bens_valor_enviado', '1')`);
   }
   gatilho("bens", "id = NEW.id");
+  const comEspelho = (tabela: string, onde: string) => {
+    garantirColuna(db, tabela, "updated_at", "TEXT");
+    garantirColuna(db, tabela, "device_id", "TEXT");
+    garantirColuna(db, tabela, "sync_status", "TEXT");
+    garantirColuna(db, tabela, "deleted_at", "TEXT");
+    gatilho(tabela, onde);
+  };
+  comEspelho("contas", "id = NEW.id");
+  comEspelho("caixa_cambio", "id = NEW.id");
+  comEspelho("metas", "id = NEW.id");
+  comEspelho("caixa_conferencias", "id = NEW.id");
+  comEspelho("historico_cotacoes", "ticker = NEW.ticker AND data = NEW.data");
+  comEspelho("historico_indices", "indice = NEW.indice AND data = NEW.data");
+  comEspelho("historico_renda_fixa", "titulo_id = NEW.titulo_id AND data = NEW.data");
+  comEspelho("tickers_catalogo", "simbolo = NEW.simbolo");
+  comEspelho("cadastros_ocultos", "sessao = NEW.sessao AND nome = NEW.nome");
+  for (const cad of [
+    "cad_categoria_rendimento",
+    "cad_tributacao",
+    "cad_forma_recolhimento",
+    "cad_classificacao_irpfm",
+    "cad_categoria_despesa",
+    "cad_situacao_pagamento",
+    "cad_instituicao",
+    "cad_tipo_movimentacao",
+    "cad_moeda",
+    "cad_origem",
+    "cad_categoria_investimento",
+    "cad_liquidez",
+    "cad_indexador",
+    "cad_amortizacao",
+  ]) {
+    comEspelho(cad, "id = NEW.id");
+  }
+  const nuvemTudo = db.exec(`SELECT valor FROM configuracoes WHERE chave = 'nuvem_completa'`);
+  if (String(nuvemTudo[0]?.values?.[0]?.[0] ?? "") !== "1") {
+    const reenviar = [
+      "configuracoes", "indicadores", "cadastros", "tipos_rendimento", "mapeamento_fiscal", "ativos",
+      "transacoes", "renda_fixa", "rendimentos", "despesas", "caixa_fisico", "posicoes", "impostos_mensais",
+      "darf_gc", "cotacoes_ativos", "cotacoes_cambio", "snapshots_patrimonio", "fundos", "fundos_movimentos",
+      "fundos_cotas", "alocacao_alvo", "alvos_preco", "irpf_prejuizo_informe", "irpf_foto_bem", "veiculos",
+      "veiculos_lancamentos", "bens", "contas", "caixa_cambio", "metas", "caixa_conferencias",
+      "historico_cotacoes", "historico_indices", "historico_renda_fixa", "tickers_catalogo", "cadastros_ocultos",
+      "cad_categoria_rendimento", "cad_tributacao", "cad_forma_recolhimento", "cad_classificacao_irpfm",
+      "cad_categoria_despesa", "cad_situacao_pagamento", "cad_instituicao", "cad_tipo_movimentacao",
+      "cad_moeda", "cad_origem", "cad_categoria_investimento", "cad_liquidez", "cad_indexador", "cad_amortizacao",
+    ];
+    for (const t of reenviar) {
+      db.run(`UPDATE ${t} SET sync_status = 'pending' WHERE deleted_at IS NULL OR TRIM(COALESCE(deleted_at, '')) = ''`);
+    }
+    db.run(`INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('nuvem_completa', '1')`);
+  }
   db.run(`UPDATE bens SET sync_status = 'pending' WHERE COALESCE(sync_status, '') IN ('', 'local')`);
   db.run("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('schema_versao', '15')");
 }

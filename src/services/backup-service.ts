@@ -14,7 +14,7 @@ import { baixarTexto } from "@/utils/baixar";
 import { apagarEspelhoDoUsuario, pausarSync } from "@/services/sync-service";
 import { registrarResetManual } from "@/services/zerar-base-service";
 
-const TABELAS_BACKUP = [...TABELAS_ESPELHO, "caixa_conferencias", "sync_conflitos"] as const;
+const TABELAS_BACKUP = [...new Set([...TABELAS_ESPELHO, "sync_conflitos"])];
 const IDB_BACKUP = "controle-financeiro-backups";
 const STORE_BACKUP = "copias";
 const NOME_OK = /^controle-financeiro-(auto-)?\d{4}-\d{2}-\d{2}-\d{6}(\d{3})?\.sqlite$/;
