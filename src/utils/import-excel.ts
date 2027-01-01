@@ -5,6 +5,7 @@
 
 import type { Database } from "sql.js";
 import { consultar, executar, getDb, salvarDb } from "@/lib/financeiro/db";
+import { reconstruirHistoricoQuantidade } from "@/services/historico-quantidade-service";
 import seedRaw from "@/lib/financeiro/seed.json?raw";
 
 export type LoteImportacao = {
@@ -157,6 +158,7 @@ export function reconstruirPosicoes(db: Database): void {
       CASE WHEN COALESCE(status, 'Ativo') = 'Ativo' AND COALESCE(cotas, 0) > 0 THEN 1 ELSE 0 END
     FROM fundos
   `);
+  reconstruirHistoricoQuantidade(db);
 }
 
 function aplicarLote(db: Database, lote: LoteImportacao): ResultadoImportacao {

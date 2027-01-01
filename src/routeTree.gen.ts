@@ -47,6 +47,7 @@ import { Route as ManutencaoRouteImport } from './routes/manutencao'
 import { Route as MetasRouteImport } from './routes/metas'
 import { Route as PatrimonioRouteImport } from './routes/patrimonio'
 import { Route as ProventosRouteImport } from './routes/proventos'
+import { Route as ProventosFuturosRouteImport } from './routes/proventos-futuros'
 import { Route as RendaFixaRouteImport } from './routes/renda-fixa'
 import { Route as RendaFixaInternacionalRouteImport } from './routes/renda-fixa-internacional'
 import { Route as RendaFixaTitulosRouteImport } from './routes/renda-fixa-titulos'
@@ -246,6 +247,11 @@ const ProventosRoute = ProventosRouteImport.update({
   path: '/proventos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProventosFuturosRoute = ProventosFuturosRouteImport.update({
+  id: '/proventos-futuros',
+  path: '/proventos-futuros',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RendaFixaRoute = RendaFixaRouteImport.update({
   id: '/renda-fixa',
   path: '/renda-fixa',
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
+  '/proventos-futuros': typeof ProventosFuturosRoute
   '/renda-fixa': typeof RendaFixaRoute
   '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
@@ -374,6 +381,7 @@ export interface FileRoutesByTo {
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
+  '/proventos-futuros': typeof ProventosFuturosRoute
   '/renda-fixa': typeof RendaFixaRoute
   '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
@@ -423,6 +431,7 @@ export interface FileRoutesById {
   '/metas': typeof MetasRoute
   '/patrimonio': typeof PatrimonioRoute
   '/proventos': typeof ProventosRoute
+  '/proventos-futuros': typeof ProventosFuturosRoute
   '/renda-fixa': typeof RendaFixaRoute
   '/renda-fixa-internacional': typeof RendaFixaInternacionalRoute
   '/renda-fixa-titulos': typeof RendaFixaTitulosRoute
@@ -473,6 +482,7 @@ export interface FileRouteTypes {
     | '/metas'
     | '/patrimonio'
     | '/proventos'
+    | '/proventos-futuros'
     | '/renda-fixa'
     | '/renda-fixa-internacional'
     | '/renda-fixa-titulos'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/metas'
     | '/patrimonio'
     | '/proventos'
+    | '/proventos-futuros'
     | '/renda-fixa'
     | '/renda-fixa-internacional'
     | '/renda-fixa-titulos'
@@ -569,6 +580,7 @@ export interface FileRouteTypes {
     | '/metas'
     | '/patrimonio'
     | '/proventos'
+    | '/proventos-futuros'
     | '/renda-fixa'
     | '/renda-fixa-internacional'
     | '/renda-fixa-titulos'
@@ -618,6 +630,7 @@ export interface RootRouteChildren {
   MetasRoute: typeof MetasRoute
   PatrimonioRoute: typeof PatrimonioRoute
   ProventosRoute: typeof ProventosRoute
+  ProventosFuturosRoute: typeof ProventosFuturosRoute
   RendaFixaRoute: typeof RendaFixaRoute
   RendaFixaInternacionalRoute: typeof RendaFixaInternacionalRoute
   RendaFixaTitulosRoute: typeof RendaFixaTitulosRoute
@@ -896,6 +909,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProventosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proventos-futuros': {
+      id: '/proventos-futuros'
+      path: '/proventos-futuros'
+      fullPath: '/proventos-futuros'
+      preLoaderRoute: typeof ProventosFuturosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/renda-fixa': {
       id: '/renda-fixa'
       path: '/renda-fixa'
@@ -994,6 +1014,7 @@ const rootRouteChildren: RootRouteChildren = {
   MetasRoute: MetasRoute,
   PatrimonioRoute: PatrimonioRoute,
   ProventosRoute: ProventosRoute,
+  ProventosFuturosRoute: ProventosFuturosRoute,
   RendaFixaRoute: RendaFixaRoute,
   RendaFixaInternacionalRoute: RendaFixaInternacionalRoute,
   RendaFixaTitulosRoute: RendaFixaTitulosRoute,

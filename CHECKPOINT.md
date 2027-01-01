@@ -1,4 +1,22 @@
-# CHECKPOINT 2026-12-25 — 2.0.028
+# CHECKPOINT 2026-12-31 — 2.0.029
+
+Versão publicada nesta etapa: 2.0.029. Tag: v2.0.029.
+
+## Feito agora
+
+- Recebimentos futuros leem a lista pública da B3. Data-com retroativa continua na fila se o pagamento ou o anúncio ainda está pela frente.
+- A quantidade é a do fim da data-com, no histórico diário do ativo. O histórico é refeito a cada lançamento.
+- Confirmar grava o rendimento na conta, com IR de JCP pela data (15% até 2025, 17,5% em 2026–2027, 20% a partir de 2028) e a retenção de dividendo acima de R$ 50 mil no mês. Amortização não vira rendimento: reduz o custo e credita a conta.
+- Anúncio confirmado não volta na próxima leitura da B3.
+
+## Ainda da última lista
+
+- Conciliação do extrato com o que foi lançado.
+- Conferência da posição da corretora com a quantidade do aplicativo.
+- Evento de bolsa do exterior ainda não entra nessa fila.
+
+## CHECKPOINT 2026-12-25 — 2.0.028
+
 
 Versão publicada nesta etapa: 2.0.028. Tag: v2.0.028.
 

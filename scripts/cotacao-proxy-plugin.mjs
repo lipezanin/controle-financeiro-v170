@@ -1,6 +1,7 @@
 import { lerLatest } from "../server/latest-release.mjs";
 import { cotasCvm } from "../server/cota-fundo.mjs";
 import { montarCatalogo } from "../server/catalogo-tickers.mjs";
+import { proventosB3 } from "../server/b3-proventos.mjs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,6 +117,28 @@ export function cotacaoProxyPlugin() {
             res.statusCode = 502;
             res.setHeader("content-type", "application/json");
             res.end(JSON.stringify({ error: err instanceof Error ? err.message : "cvm" }));
+          }
+          return;
+        }
+        if (pathOnly === "/proxy/proventos-b3") {
+          const u = new URL(raw, "http://127.0.0.1");
+          const ticker = (u.searchParams.get("ticker") ?? "").trim();
+          if (!ticker) {
+            res.statusCode = 400;
+            res.setHeader("content-type", "application/json");
+            res.end(JSON.stringify({ error: "ticker obrigatório" }));
+            return;
+          }
+          try {
+            const pacote = await proventosB3(ticker);
+            res.statusCode = 200;
+            res.setHeader("content-type", "application/json; charset=utf-8");
+            res.setHeader("cache-control", "no-store");
+            res.end(JSON.stringify(pacote));
+          } catch (err) {
+            res.statusCode = 502;
+            res.setHeader("content-type", "application/json");
+            res.end(JSON.stringify({ error: err instanceof Error ? err.message : "b3" }));
           }
           return;
         }

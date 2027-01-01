@@ -1,7 +1,7 @@
 {
   "name": "controle-financeiro",
   "productName": "Controle Financeiro",
-  "version": "2.0.028",
+  "version": "2.0.029",
   "main": "main.cjs",
   "private": true
 }

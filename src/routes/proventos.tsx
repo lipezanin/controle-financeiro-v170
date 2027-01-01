@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { GraficoDonut, GraficoProventosMes, GraficoAneis } from "@/components/graficos-financeiro";
 import { KpiCard } from "@/components/kpi-card";
@@ -137,6 +137,11 @@ function Pagina() {
         title="Proventos recebidos"
         description="Dividendos, JCP e rendimentos de bolsa, no Brasil e no exterior. Consultório, espécie, imóveis e renda fixa ficam de fora."
       />
+      <p className="mb-4 text-sm">
+        <Link to="/proventos-futuros" className="text-accent underline-offset-2 hover:underline">
+          Recebimentos futuros
+        </Link>
+      </p>
       {erro ? <p className="mb-4 text-sm text-loss">{erro}</p> : null}
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <KpiCard label="Últimos 12 meses" value={formatBRL(p?.total12m)} />

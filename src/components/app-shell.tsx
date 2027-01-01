@@ -91,6 +91,7 @@ const NAV: {
       { label: "Carteira inativa", to: "/investimentos-inativa" },
       { label: "Histórico e Análise de Ativos", to: "/investimentos-historico" },
       { label: "Proventos recebidos", to: "/proventos" },
+      { label: "Recebimentos futuros", to: "/proventos-futuros" },
       { label: "Fundos de investimento", to: "/fundos" },
       { label: "Transações", to: "/transacoes" },
     ],
@@ -218,7 +219,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               : item.label === "Bens"
                 ? pathname === "/bens" || pathname.startsWith("/imoveis") || pathname.startsWith("/veiculos") || pathname === "/empresas"
                 : item.label === "Investimentos"
-                  ? pathname.startsWith("/investimentos") || pathname.startsWith("/alocacao") || pathname === "/proventos" || pathname === "/fundos" || pathname === "/transacoes"
+                  ? pathname.startsWith("/investimentos") || pathname.startsWith("/alocacao") || pathname.startsWith("/proventos") || pathname === "/fundos" || pathname === "/transacoes"
                   : item.label === "Configurações"
                     ? pathname.startsWith("/configuracoes") || pathname.startsWith("/manutencao")
                     : item.to

@@ -24,6 +24,7 @@ const CREDITO = new Set([
   "Resgate do Principal",
   "Depósito",
   "Venda de imóvel",
+  "Amortização",
 ]);
 
 const DEBITO = new Set([

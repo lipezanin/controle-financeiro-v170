@@ -264,6 +264,14 @@ function migrarSchema(db: Database): void {
     )
   `);
   db.run(`
+    CREATE TABLE IF NOT EXISTS historico_quantidade (
+      ticker TEXT NOT NULL,
+      data TEXT NOT NULL,
+      quantidade REAL NOT NULL,
+      PRIMARY KEY (ticker, data)
+    )
+  `);
+  db.run(`
     CREATE TABLE IF NOT EXISTS historico_indices (
       indice TEXT NOT NULL,
       data TEXT NOT NULL,

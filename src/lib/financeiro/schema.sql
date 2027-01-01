@@ -240,6 +240,30 @@ CREATE INDEX IF NOT EXISTS idx_rend_data ON rendimentos (data);
 CREATE INDEX IF NOT EXISTS idx_rend_tipo ON rendimentos (tipo);
 CREATE INDEX IF NOT EXISTS idx_rend_ticker ON rendimentos (ticker);
 
+-- Anúncios de provento ainda não recebidos. A data de pagamento fica vazia
+-- quando a fonte pública não publica esse campo.
+CREATE TABLE IF NOT EXISTS proventos_programados (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticker TEXT NOT NULL,
+  tipo TEXT NOT NULL,
+  data_com TEXT NOT NULL,
+  data_aprovacao TEXT,
+  data_pagamento TEXT,
+  valor_cota REAL NOT NULL,
+  fonte TEXT NOT NULL DEFAULT 'B3',
+  situacao TEXT NOT NULL DEFAULT 'anunciado',
+  chave TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX IF NOT EXISTS idx_prov_prog_data ON proventos_programados (data_com);
+
+CREATE TABLE IF NOT EXISTS historico_quantidade (
+  ticker TEXT NOT NULL,
+  data TEXT NOT NULL,
+  quantidade REAL NOT NULL,
+  PRIMARY KEY (ticker, data)
+);
+
 -- ---------------------------------------------------------------------------
 -- Despesas / contas a pagar
 -- ---------------------------------------------------------------------------

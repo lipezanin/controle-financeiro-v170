@@ -5,6 +5,7 @@
 import { lerLatest } from "../latest-release.mjs";
 import { cotasCvm } from "../cota-fundo.mjs";
 import { montarCatalogo } from "../catalogo-tickers.mjs";
+import { proventosB3 } from "../b3-proventos.mjs";
 
 const TESOURO_CSV =
   "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv";
@@ -90,6 +91,27 @@ export default async function cotacaoProxy(
       });
     } catch (err) {
       return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "catalogo" }), {
+        status: 502,
+        headers: { "content-type": "application/json" },
+      });
+    }
+  }
+
+  if (path === "/proxy/proventos-b3") {
+    const ticker = (event.url.searchParams.get("ticker") ?? "").trim();
+    if (!ticker) {
+      return new Response(JSON.stringify({ error: "ticker obrigatório" }), {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    try {
+      const pacote = await proventosB3(ticker);
+      return new Response(JSON.stringify(pacote), {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "b3" }), {
         status: 502,
         headers: { "content-type": "application/json" },
       });

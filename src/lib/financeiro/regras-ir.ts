@@ -33,6 +33,14 @@ export function creditoImpostoExterior(rendimento: number, impostoPagoFora: numb
   return Math.min(devido, Math.max(0, impostoPagoFora));
 }
 
+/** LC 224/2025 alterou o art. 9º da Lei 9.249/1995. A retenção é definitiva para pessoa física. */
+export function aliquotaJcp(data: string): number {
+  const dia = data.slice(0, 10);
+  if (dia < "2026-01-01") return 0.15;
+  if (dia < "2028-01-01") return 0.175;
+  return 0.2;
+}
+
 /** 10% sobre o que passar de R$ 50 mil no mês, na mesma empresa, a partir de 2026. */
 export function retencaoDividendo(totalMesEmpresa: number, data: string): number {
   if (data.slice(0, 10) < INICIO_IRPFM) return 0;
